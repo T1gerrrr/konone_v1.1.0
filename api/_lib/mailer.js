@@ -40,7 +40,7 @@ function resolveOrigin(req) {
       // Bỏ qua URL không hợp lệ
     }
   }
-  return 'https://konone.fun';
+  return 'https://konone.online';
 }
 
 function formatVietnamDate(value) {
@@ -138,7 +138,7 @@ async function sendPremiumUpgradedEmail({
   expiresAt,
   source = 'code',
   code = '',
-  origin = 'https://konone.fun'
+  origin = 'https://konone.online'
 }) {
   const recipient = String(to || '').trim();
   const sender = (process.env.GMAIL_USER || '').trim();

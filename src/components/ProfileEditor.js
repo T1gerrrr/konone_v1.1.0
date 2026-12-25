@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { collection, query, where, getDocs, addDoc, updateDoc, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { uploadToCloudinary } from '../config/cloudinary';
 import { t } from '../translations';
@@ -67,7 +67,7 @@ function hexToRgba(hex, alpha = 0.8) {
 const SHOW_DEMO_PROFILE = false;
 
 export default function ProfileEditor() {
-  const { currentUser } = useAuth();
+  const { currentUser, startDiscordLink, completeDiscordLink, unlinkDiscord } = useAuth();
   const { language, changeLanguage } = useLanguage();
   const L = (vi, en) => (language === 'vi' ? vi : en);
   const navigate = useNavigate();
@@ -89,6 +89,10 @@ export default function ProfileEditor() {
   const [savedUsername, setSavedUsername] = useState(''); // username đã lưu (để mở đúng link)
   const [saveToast, setSaveToast] = useState(null); // { ok, text } — thanh báo dưới màn hình sau khi lưu
   const toastTimer = useRef(null);
+  const [discordProfile, setDiscordProfile] = useState(null);
+  const [discordBusy, setDiscordBusy] = useState(''); // '' | 'linking' | 'unlinking'
+  const customAvatarRef = useRef('');
+  const discordCallbackRef = useRef(false);
 
   function showSaveToast(ok, text) {
     clearTimeout(toastTimer.current);
@@ -412,6 +416,11 @@ export default function ProfileEditor() {
             isBooster: profileData.isBooster,
             isOg: profileData.isOg
           });
+          if (profileData.discord && profileData.discord.id) {
+            setDiscordProfile(profileData.discord);
+          }
+          const isDcUrl = (u) => typeof u === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(u);
+          customAvatarRef.current = profileData.customAvatar || (!isDcUrl(profileData.avatar) ? String(profileData.avatar || '') : '');
           if (profileData.otherSettings) {
             setOtherSettings((prev) => ({
               ...prev,
@@ -447,6 +456,22 @@ export default function ProfileEditor() {
           }
         } else {
           setIsStubProfile(true);
+          // Tài khoản mới chưa có hồ sơ: vẫn đọc Discord đã liên kết (nếu có) từ users/{uid}
+          const userSnap = await getDoc(doc(db, 'users', currentUser.uid)).catch(() => null);
+          const linkedDc = userSnap && userSnap.exists() ? userSnap.data().discord : null;
+          if (linkedDc && linkedDc.id) {
+            setDiscordProfile(linkedDc);
+            setFormData((prev) => ({
+              ...prev,
+              avatar: prev.avatar || linkedDc.avatarUrl || '',
+              avatarFrame: prev.avatarFrame || linkedDc.decorationUrl || ''
+            }));
+            setOtherSettings((prev) => ({
+              ...prev,
+              useDiscordAvatar: true,
+              discordAvatarDecoration: Boolean(linkedDc.decorationUrl)
+            }));
+          }
         }
       } catch (error) {
         console.error('Error loading profile:', error);
@@ -459,6 +484,99 @@ export default function ProfileEditor() {
       loadProfile();
     }
   }, [currentUser]);
+
+  // Xử lý callback khi Discord OAuth2 quay về /edit-profile?code=...&state=dc_...
+  useEffect(() => {
+    if (!currentUser || !profileLoaded || discordCallbackRef.current || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const dcCode = params.get('code');
+    const dcState = params.get('state');
+    const dcError = params.get('error');
+    if (!dcState || !dcState.startsWith('dc_')) return;
+
+    discordCallbackRef.current = true;
+    const cleanUrl = window.location.pathname + window.location.hash;
+    window.history.replaceState({}, document.title, cleanUrl);
+
+    if (dcError) {
+      notifyError(L('Bạn đã hủy liên kết Discord.', 'Discord linking was cancelled.'));
+      return;
+    }
+    if (!dcCode) return;
+
+    setDiscordBusy('linking');
+    completeDiscordLink(dcCode, dcState)
+      .then((res) => {
+        const dc = res.discord;
+        if (!dc) return;
+        setDiscordProfile(dc);
+        setFormData((prev) => {
+          const isDc = typeof prev.avatar === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(prev.avatar);
+          if (prev.avatar && !isDc) customAvatarRef.current = prev.avatar;
+          return {
+            ...prev,
+            avatar: dc.avatarUrl || prev.avatar,
+            avatarFrame: dc.decorationUrl || prev.avatarFrame
+          };
+        });
+        setOtherSettings((prev) => ({
+          ...prev,
+          useDiscordAvatar: true,
+          ...(dc.decorationUrl ? { discordAvatarDecoration: true } : {})
+        }));
+        notifySuccess(
+          L(
+            `Đã liên kết Discord (@${dc.username}) và đồng bộ ảnh đại diện!`,
+            `Linked Discord (@${dc.username}) and synced your avatar!`
+          )
+        );
+      })
+      .catch((err) => {
+        notifyError(err.message || L('Không thể liên kết Discord.', 'Could not link Discord.'));
+      })
+      .finally(() => {
+        setDiscordBusy('');
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser, profileLoaded]);
+
+  async function handleConnectDiscord() {
+    setDiscordBusy('linking');
+    try {
+      const res = await startDiscordLink();
+      if (res && res.url) {
+        window.location.href = res.url;
+      } else {
+        throw new Error(L('Không nhận được đường dẫn xác thực Discord.', 'Did not receive Discord authorization URL.'));
+      }
+    } catch (err) {
+      notifyError(err.message || L('Không thể kết nối Discord.', 'Could not connect to Discord.'));
+      setDiscordBusy('');
+    }
+  }
+
+  async function handleUnlinkDiscord() {
+    setDiscordBusy('unlinking');
+    try {
+      const res = await unlinkDiscord();
+      setDiscordProfile(null);
+      setOtherSettings((prev) => ({ ...prev, useDiscordAvatar: false }));
+      setFormData((prev) => {
+        const isDcAv = typeof prev.avatar === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(prev.avatar);
+        const isDcFrame = typeof prev.avatarFrame === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(prev.avatarFrame);
+        return {
+          ...prev,
+          avatar: isDcAv ? (res.restoredAvatar || customAvatarRef.current || '') : prev.avatar,
+          avatarFrame: isDcFrame ? '' : prev.avatarFrame
+        };
+      });
+      notifySuccess(L('Đã hủy liên kết Discord.', 'Discord unlinked.'));
+    } catch (err) {
+      notifyError(err.message || L('Không thể hủy liên kết Discord.', 'Could not unlink Discord.'));
+    } finally {
+      setDiscordBusy('');
+    }
+  }
 
   async function handleImageUpload(file, type) {
     if (!file) return null;
@@ -664,6 +782,8 @@ export default function ProfileEditor() {
         profileGradient,
         socialPosition,
         otherSettings,
+        discord: discordProfile || null,
+        customAvatar: customAvatarRef.current || '',
         splashCursor: {
           enabled: Boolean(splashCursor.enabled),
           rainbow: Boolean(splashCursor.rainbow),
@@ -778,6 +898,10 @@ export default function ProfileEditor() {
     if (file) {
       const url = await handleImageUpload(file, type);
       if (url) {
+        if (type === 'avatar') {
+          customAvatarRef.current = url;
+          setOtherSettings((prev) => ({ ...prev, useDiscordAvatar: false }));
+        }
         setFormData((prev) => ({
           ...prev,
           [type]: url
@@ -787,6 +911,10 @@ export default function ProfileEditor() {
   }
 
   function handleRemoveImage(type) {
+    if (type === 'avatar') {
+      if (!otherSettings.useDiscordAvatar) customAvatarRef.current = '';
+      setOtherSettings((prev) => ({ ...prev, useDiscordAvatar: false }));
+    }
     setFormData((prev) => ({
       ...prev,
       [type]: ''
@@ -798,6 +926,31 @@ export default function ProfileEditor() {
   }
 
   function toggleOther(key) {
+    if (key === 'useDiscordAvatar') {
+      const next = !otherSettings.useDiscordAvatar;
+      if (next) {
+        if (!discordProfile || !discordProfile.avatarUrl) {
+          handleConnectDiscord();
+          return;
+        }
+        if (formData.avatar && !/^https:\/\/cdn\.discordapp\.com\//i.test(formData.avatar)) {
+          customAvatarRef.current = formData.avatar;
+        }
+        setFormData((prev) => ({ ...prev, avatar: discordProfile.avatarUrl }));
+      } else {
+        setFormData((prev) => ({ ...prev, avatar: customAvatarRef.current || '' }));
+      }
+      setOtherSettings((prev) => ({ ...prev, useDiscordAvatar: next }));
+      return;
+    }
+    if (key === 'discordAvatarDecoration') {
+      const next = !otherSettings.discordAvatarDecoration;
+      if (next && !formData.avatarFrame && discordProfile?.decorationUrl) {
+        setFormData((prev) => ({ ...prev, avatarFrame: discordProfile.decorationUrl }));
+      }
+      setOtherSettings((prev) => ({ ...prev, discordAvatarDecoration: next }));
+      return;
+    }
     setOtherSettings((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
@@ -1174,6 +1327,56 @@ export default function ProfileEditor() {
                   </svg>
                   <span className="asset-hint">{L('Bấm để tải tệp lên', 'Click to upload a file')}</span>
                 </>
+              )}
+            </div>
+
+            {/* Thanh liên kết Discord OAuth2 chính chủ để lấy avatar & khung trang trí */}
+            <div className="discord-avatar-bar">
+              {discordProfile ? (
+                <div className="discord-linked-pill">
+                  <span className="discord-linked-id" title={`Discord: @${discordProfile.username}`}>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                      <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                    </svg>
+                    <span>@{discordProfile.username}</span>
+                  </span>
+                  <div className="discord-linked-actions">
+                    <button
+                      type="button"
+                      className="discord-mini-btn"
+                      onClick={handleConnectDiscord}
+                      disabled={Boolean(discordBusy)}
+                      title={L('Đồng bộ lại avatar mới nhất từ Discord', 'Re-sync latest avatar from Discord')}
+                    >
+                      {discordBusy === 'linking' ? '...' : L('Đồng bộ', 'Sync')}
+                    </button>
+                    <button
+                      type="button"
+                      className="discord-mini-btn danger"
+                      onClick={handleUnlinkDiscord}
+                      disabled={Boolean(discordBusy)}
+                      title={L('Hủy liên kết Discord', 'Unlink Discord')}
+                    >
+                      {discordBusy === 'unlinking' ? '...' : L('Hủy', 'Unlink')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="discord-link-btn"
+                  onClick={handleConnectDiscord}
+                  disabled={Boolean(discordBusy)}
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                  </svg>
+                  <span>
+                    {discordBusy === 'linking'
+                      ? L('Đang kết nối Discord...', 'Connecting Discord...')
+                      : L('Lấy avatar từ Discord', 'Sync Discord Avatar')}
+                  </span>
+                </button>
               )}
             </div>
           </div>

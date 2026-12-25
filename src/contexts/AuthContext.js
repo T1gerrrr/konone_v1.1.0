@@ -185,6 +185,28 @@ export function AuthProvider({ children }) {
     return callApi(user, '/api/premium-code', { code });
   }
 
+  // Liên kết Discord chính chủ qua OAuth2 để đồng bộ avatar & khung trang trí (api/discord-auth.js)
+  async function startDiscordLink() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Chưa đăng nhập');
+    return callApi(user, '/api/discord-auth', {
+      action: 'start',
+      origin: typeof window !== 'undefined' ? window.location.origin : ''
+    });
+  }
+
+  async function completeDiscordLink(code, state) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Chưa đăng nhập');
+    return callApi(user, '/api/discord-auth', { action: 'exchange', code, state });
+  }
+
+  async function unlinkDiscord() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Chưa đăng nhập');
+    return callApi(user, '/api/discord-auth', { action: 'unlink' });
+  }
+
   async function claimInviteReward(milestoneId, choice) {
     const user = auth.currentUser;
     if (!user) throw new Error('Chưa đăng nhập');
@@ -224,6 +246,9 @@ export function AuthProvider({ children }) {
     redeemInviteCode,
     claimInviteReward,
     redeemPremiumCode,
+    startDiscordLink,
+    completeDiscordLink,
+    unlinkDiscord,
     adminCall
   };
 
