@@ -3,6 +3,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithCustomToken,
   GoogleAuthProvider,
   GithubAuthProvider,
   setPersistence,
@@ -40,7 +41,48 @@ export function AuthProvider({ children }) {
   // Đăng nhập bằng Google / GitHub (popup)
   function loginWithProvider(name) {
     const provider = name === 'github' ? new GithubAuthProvider() : new GoogleAuthProvider();
+    if (name !== 'github') {
+      provider.setCustomParameters({ prompt: 'select_account' });
+    }
     return signInWithPopup(auth, provider);
+  }
+
+  // Gửi mã OTP 6 số + Link đăng nhập 1 chạm tới Gmail (api/google-auth.js)
+  async function sendGoogleLoginCode(email) {
+    const res = await fetch('/api/google-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'send',
+        email,
+        origin: typeof window !== 'undefined' ? window.location.origin : ''
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || 'Không thể gửi mã đăng nhập');
+      err.code = data.code || `http/${res.status}`;
+      err.retryAfter = data.retryAfter;
+      throw err;
+    }
+    return data;
+  }
+
+  // Xác thực mã OTP 6 số hoặc Magic Link từ Gmail rồi đăng nhập thẳng vào Firebase Auth
+  async function verifyGoogleLogin({ email, code, token, remember = true }) {
+    const res = await fetch('/api/google-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'verify', email, code, token }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.customToken) {
+      const err = new Error(data.error || 'Xác thực thất bại');
+      err.code = data.code || `http/${res.status}`;
+      throw err;
+    }
+    await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+    return signInWithCustomToken(auth, data.customToken);
   }
 
   function logout() {
@@ -169,6 +211,8 @@ export function AuthProvider({ children }) {
     signup,
     login,
     loginWithProvider,
+    sendGoogleLoginCode,
+    verifyGoogleLogin,
     logout,
     sendVerificationEmail,
     verifyOtp,

@@ -117,8 +117,8 @@ export default function HomeStats() {
         </h2>
         <p className="home-stats-sub">
           {L(
-            'Chúng tôi luôn được tìm thấy đầu tiên trên đa nền tảng, Konone.fun',
-            'We are always found first across every platform, Konone.fun'
+            'Chúng tôi luôn được tìm thấy đầu tiên trên đa nền tảng, KonOne.online',
+            'We are always found first across every platform, KonOne.online'
           )}
         </p>
       </AnimatedContent>

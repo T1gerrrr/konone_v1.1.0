@@ -13,6 +13,7 @@
 const { FieldValue } = require('firebase-admin/firestore');
 const { adminAuth, adminDb, requireUser } = require('./_lib/common');
 const { loadConfig, eventState, CODE_LENGTH, randomCode, normalizeCode: normalize, isValidCode } = require('./_lib/inviteEvent');
+const { resolveOrigin, sendPremiumUpgradedEmail } = require('./_lib/mailer');
 
 async function getOrCreateOwnCode(db, uid) {
   const existing = await db.collection('inviteCodes').where('uid', '==', uid).limit(1).get();
@@ -175,18 +176,47 @@ module.exports = async function handler(req, res) {
           email: decoded.email || null, status: milestone.type === 'auto' ? 'granted' : 'pending',
           usesAtClaim: uses, claimedAt: new Date()
         });
+        let premiumGranted = null;
         if (milestone.type === 'auto' && !profileSnap.empty) {
-          const ref = profileSnap.docs[0].ref;
-          const cur = profileSnap.docs[0].data().premiumExpiresAt;
+          const profileDoc = profileSnap.docs.find((d) => !d.data().isStub) || profileSnap.docs[0];
+          const pData = profileDoc.data();
+          const cur = pData.premiumExpiresAt;
           const curDate = cur && typeof cur.toDate === 'function' ? cur.toDate() : cur ? new Date(cur) : null;
           const base = curDate && curDate > new Date() ? curDate : new Date();
-          tx.update(ref, { isPremium: true, premiumExpiresAt: new Date(base.getTime() + milestone.days * 86400000) });
+          const expiresAt = new Date(base.getTime() + milestone.days * 86400000);
+          tx.update(profileDoc.ref, { isPremium: true, premiumExpiresAt: expiresAt });
+          premiumGranted = {
+            days: milestone.days,
+            expiresAt: expiresAt.toISOString(),
+            displayName: pData.displayName || '',
+            username: pData.username || ''
+          };
         }
-        return { ok: true, status: milestone.type === 'auto' ? 'granted' : 'pending' };
+        return { ok: true, status: milestone.type === 'auto' ? 'granted' : 'pending', premiumGranted };
       });
 
       if (result.error) return res.status(result.status).json({ error: result.error, code: result.code });
-      return res.status(200).json({ ok: true, milestoneId: milestone.id, status: result.status });
+
+      let emailSent = false;
+      if (result.premiumGranted) {
+        let recipientEmail = decoded.email || '';
+        if (!recipientEmail) {
+          const userRecord = await adminAuth().getUser(uid).catch(() => null);
+          recipientEmail = (userRecord && userRecord.email) || '';
+        }
+        const mail = await sendPremiumUpgradedEmail({
+          to: recipientEmail,
+          displayName: result.premiumGranted.displayName,
+          username: result.premiumGranted.username,
+          days: result.premiumGranted.days,
+          expiresAt: result.premiumGranted.expiresAt,
+          source: 'invite',
+          origin: resolveOrigin(req)
+        });
+        emailSent = mail.sent;
+      }
+
+      return res.status(200).json({ ok: true, milestoneId: milestone.id, status: result.status, emailSent });
     }
 
     // Mặc định: lấy thông tin mã mời của tôi

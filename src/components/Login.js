@@ -111,6 +111,8 @@ export default function Login() {
 
       <SocialButtons
         mode="login"
+        prefillEmail={email}
+        remember={remember}
         onSuccess={finishLogin}
         onError={(msg) => show('email', 'error', msg)}
         disabled={loading}

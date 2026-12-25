@@ -37,10 +37,10 @@ export default function HomeFaq() {
       )
     },
     {
-      q: L('Làm sao để có link konone.fun/tên-của-bạn?', 'How do I get my konone.fun/your-name link?'),
+      q: L('Làm sao để có link KonOne.online/tên-của-bạn?', 'How do I get my KonOne.online/your-name link?'),
       a: L(
-        'Nhập tên bạn muốn vào thanh link ở đầu trang rồi đăng ký tài khoản. Sau khi tạo hồ sơ, đường link của bạn sẽ có dạng konone.fun/tên-của-bạn.',
-        'Type the name you want into the link bar at the top of the page, then sign up. Once your profile is created, your link will look like konone.fun/your-name.'
+        'Nhập tên bạn muốn vào thanh link ở đầu trang rồi đăng ký tài khoản. Sau khi tạo hồ sơ, đường link của bạn sẽ có dạng KonOne.online/tên-của-bạn.',
+        'Type the name you want into the link bar at the top of the page, then sign up. Once your profile is created, your link will look like KonOne.online/your-name.'
       )
     },
     {

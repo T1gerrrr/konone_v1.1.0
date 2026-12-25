@@ -4,8 +4,9 @@
 // Kiểm tra: code tồn tại & còn bật, còn lượt, tài khoản chưa dùng code này, có hồ sơ thật;
 // code dùng thử (trial) mỗi tài khoản chỉ 1 lần. Mọi thứ nằm trong một giao dịch.
 const { FieldValue } = require('firebase-admin/firestore');
-const { adminDb, requireUser } = require('./_lib/common');
+const { adminAuth, adminDb, requireUser } = require('./_lib/common');
 const { normalizePremiumCode, isValidPremiumCode, ensureSeeded } = require('./_lib/premiumCodes');
+const { resolveOrigin, sendPremiumUpgradedEmail } = require('./_lib/mailer');
 
 const fail = (res, status, error, code) => res.status(status).json({ error, code });
 
@@ -75,11 +76,39 @@ module.exports = async function handler(req, res) {
       });
       tx.update(codeRef, { usedCount: FieldValue.increment(1), lastUsedAt: new Date() });
       tx.set(redemptionRef, { code, uid, days: c.days, redeemedAt: new Date() });
-      return { ok: true, days: c.days, expiresAt: expiresAt.toISOString() };
+      return {
+        ok: true,
+        days: c.days,
+        expiresAt: expiresAt.toISOString(),
+        displayName: profile.displayName || '',
+        username: profile.username || ''
+      };
     });
 
     if (result.error) return fail(res, result.status, result.error, result.code);
-    return res.status(200).json({ ok: true, days: result.days, expiresAt: result.expiresAt });
+
+    let recipientEmail = decoded.email || '';
+    if (!recipientEmail) {
+      const userRecord = await adminAuth().getUser(uid).catch(() => null);
+      recipientEmail = (userRecord && userRecord.email) || '';
+    }
+    const mail = await sendPremiumUpgradedEmail({
+      to: recipientEmail,
+      displayName: result.displayName,
+      username: result.username,
+      days: result.days,
+      expiresAt: result.expiresAt,
+      source: 'code',
+      code,
+      origin: resolveOrigin(req)
+    });
+
+    return res.status(200).json({
+      ok: true,
+      days: result.days,
+      expiresAt: result.expiresAt,
+      emailSent: mail.sent
+    });
   } catch (err) {
     console.error('premium-code error:', err);
     return fail(res, 500, 'Có lỗi xảy ra. Vui lòng thử lại.', 'premium/failed');

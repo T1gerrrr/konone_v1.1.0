@@ -252,7 +252,7 @@ export default function LanyardCard({
           fctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
           fctx.font = `500 27px ${fontFamily}`;
           fctx.fillText(
-            profile.presenceSubtitle || (profile.location ? `📍 ${profile.location}` : 'konone.fun'),
+            profile.presenceSubtitle || (profile.location ? `📍 ${profile.location}` : 'KonOne.online'),
             205,
             pY + 96
           );
@@ -369,7 +369,7 @@ export default function LanyardCard({
 
         bctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
         bctx.font = `600 34px ${fontFamily}`;
-        bctx.fillText(`konone.fun/${username}`, W / 2, H / 2 + 175);
+        bctx.fillText(`KonOne.online/${username}`, W / 2, H / 2 + 175);
 
         roundRect(bctx, W / 2 - 220, H - 230, 440, 74, 37);
         bctx.fillStyle = 'rgba(255, 255, 255, 0.07)';

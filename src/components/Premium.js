@@ -123,7 +123,12 @@ export default function Premium() {
         return false;
       }
 
-      setMessage(t(language, 'premium.activateSuccess', { days: result.days }));
+      const baseMsg = t(language, 'premium.activateSuccess', { days: result.days });
+      setMessage(
+        result.emailSent
+          ? `${baseMsg} ${L('Email xác nhận đã được gửi tới hộp thư của bạn.', 'A confirmation email has been sent to your inbox.')}`
+          : baseMsg
+      );
       setMessageType('success');
       setActivationCode('');
 

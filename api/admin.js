@@ -17,6 +17,7 @@
 // Lưu ý: Firebase KHÔNG lưu mật khẩu gốc (chỉ lưu bản băm một chiều) nên không thể "giải mã" hay hiển thị mật khẩu.
 const { adminAuth, adminDb, requireUser } = require('./_lib/common');
 const { normalizePremiumCode, isValidPremiumCode, ensureSeeded } = require('./_lib/premiumCodes');
+const { resolveOrigin, sendPremiumUpgradedEmail } = require('./_lib/mailer');
 const {
   DEFAULT_CONFIG, normalizeConfig, loadConfig, randomCode, normalizeCode, isValidCode
 } = require('./_lib/inviteEvent');
@@ -407,10 +408,33 @@ module.exports = async function handler(req, res) {
             isPremium: true, premiumExpiresAt: expiresAt, premiumActivatedAt: new Date(),
             premiumCode: 'ADMIN', premiumGrantedBy: decoded.uid, updatedAt: new Date()
           });
-          return expiresAt;
+          return {
+            expiresAt,
+            userId: p.userId || '',
+            displayName: p.displayName || '',
+            username: p.username || ''
+          };
         });
         if (!out) return fail(res, 404, 'Không tìm thấy hồ sơ.', 'admin/not-found');
-        return res.status(200).json({ ok: true, premiumExpiresAt: out.toISOString() });
+
+        // Gửi email thông báo nâng cấp Premium tới chủ tài khoản
+        const targetUser = out.userId ? await adminAuth().getUser(out.userId).catch(() => null) : null;
+        const mail = await sendPremiumUpgradedEmail({
+          to: targetUser && targetUser.email,
+          displayName: out.displayName || (targetUser && targetUser.displayName) || '',
+          username: out.username,
+          days,
+          expiresAt: out.expiresAt,
+          source: 'admin',
+          origin: resolveOrigin(req)
+        });
+
+        return res.status(200).json({
+          ok: true,
+          premiumExpiresAt: out.expiresAt.toISOString(),
+          emailSent: mail.sent,
+          emailTo: (targetUser && targetUser.email) || null
+        });
       }
 
       case 'revokePremium': {

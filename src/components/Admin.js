@@ -391,7 +391,10 @@ function PremiumBox({ profile, call, onDone }) {
         const d = Number(days);
         if (!Number.isInteger(d) || d < 1) throw new Error('Số ngày không hợp lệ.');
         const r = await call({ action: 'grantPremium', profileId: profile.id, days: d });
-        setMsg({ ok: true, text: `Đã nâng cấp +${d} ngày, hết hạn ${fmt(r.premiumExpiresAt)}` });
+        const mailNote = r.emailSent
+          ? ` · Đã gửi email thông báo${r.emailTo ? ` tới ${r.emailTo}` : ''}`
+          : '';
+        setMsg({ ok: true, text: `Đã nâng cấp +${d} ngày, hết hạn ${fmt(r.premiumExpiresAt)}${mailNote}` });
       } else {
         if (!window.confirm('Thu hồi Premium của hồ sơ này?')) { setBusy(''); return; }
         await call({ action: 'revokePremium', profileId: profile.id });

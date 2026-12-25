@@ -822,7 +822,7 @@ export default function ProfileEditor() {
       .then((d) => {
         if (!cancelled && d?.title) setDemoAudioTitle(d.title);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -1504,7 +1504,7 @@ export default function ProfileEditor() {
                         {L('Tên người dùng (Username)', 'Username')} <span className="req-dot">*</span>
                       </label>
                       <div className="dark-input-box onboarding-url-input">
-                        <span className="url-prefix-2d">konone.fun/</span>
+                        <span className="url-prefix-2d">KonOne.online/</span>
                         <input
                           id="onboard-username"
                           type="text"
@@ -1593,2261 +1593,2261 @@ export default function ProfileEditor() {
             </div>
           ) : (
             <>
-          {/* Menu header: Hủy, Premium, Ẩn hồ sơ, Lưu */}
-          <div className="editor-topbar">
-            <nav className="editor-menu" aria-label={L('Menu chỉnh sửa', 'Editor menu')}>
-              <button type="button" className="editor-menu-item" onClick={() => navigate('/dashboard')}>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-                <span>{t(language, 'profileEditor.cancel')}</span>
-              </button>
-              {!isPremium && (
-                <button type="button" className="editor-menu-item" onClick={() => navigate('/premium')}>
-                  <DiamondIcon size={14} />
-                  <span>Premium</span>
-                </button>
-              )}
-              <button
-                type="button"
-                className={`editor-menu-item${isHidden ? ' is-on' : ''}`}
-                onClick={toggleHidden}
-                title={isHidden
-                  ? L('Hồ sơ đang ẩn — bấm để hiện lại', 'Profile is hidden — click to show')
-                  : L('Ẩn hồ sơ với người khác', 'Hide profile from others')}
-              >
-                {isHidden ? (
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-                )}
-                <span>{isHidden ? L('Đang ẩn', 'Hidden') : L('Ẩn hồ sơ', 'Hide')}</span>
-              </button>
-              <span className="editor-menu-sep" aria-hidden="true" />
-              <button
-                type="button"
-                className="editor-menu-item editor-menu-save"
-                onClick={handleSubmit}
-                disabled={uploading || loading}
-              >
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
-                <span>
-                  {uploading
-                    ? L('Đang tải lên...', 'Uploading...')
-                    : loading
-                      ? L('Đang lưu...', 'Saving...')
-                      : L('Lưu', 'Save')}
-                </span>
-              </button>
-            </nav>
-          </div>
-
-          {/* WORKSPACE: Tạm ẩn Demo Profile để tập trung vào không gian chỉnh sửa đồng bộ */}
-          <div className={`editor-workspace ${SHOW_DEMO_PROFILE ? '' : 'demo-hidden'}`}>
-            <div className="editor-left-pane">
-              {/* ================= SECTION 1: ASSETS UPLOADER ================= */}
-              {renderAssetsUploaderSection()}
-
-              {/* ================= SECTION 2: GENERAL CUSTOMIZATION ================= */}
-              <section className="guns-section">
-                <h2 className="guns-section-title">{L("Tùy chỉnh chung", "General Customization")}</h2>
-                <div className="guns-panel">
-                  <div className="general-custom-grid">
-                    {/* Mô tả: một thanh nhập dài ngang */}
-                    <div className="custom-dark-field general-span-all">
-                      <label>{L("Mô tả", "Description")}</label>
-                      <div className="dark-input-box">
-                        <span className="input-lead-icon text-a">A</span>
-                        <input
-                          type="text"
-                          name="bio"
-                          value={formData.bio}
-                          onChange={handleChange}
-                          placeholder={L("đây là mô tả của tôi", "this is my description")}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Hai thanh kéo dưới Mô tả */}
-                    <div className="custom-dark-field general-span-half">
-                      <label>
-                        {L("Độ trong suốt thẻ", "Profile Opacity")}{' '}<span className="help-q-ico" title={L("Độ trong suốt nền thẻ", "Card background transparency")}>?</span>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={profileOpacity}
-                          onChange={(e) => setProfileOpacity(Number(e.target.value))}
-                          className="guns-range-slider"
-                          style={{ '--val': `${profileOpacity}%` }}
-                        />
-                        <div className="guns-slider-marks">
-                          <span>20%</span>
-                          <span>50%</span>
-                          <span>80%</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="custom-dark-field general-span-half">
-                      <label>
-                        {L("Độ mờ thẻ", "Profile Blur")}{' '}<span className="help-q-ico" title={L("Mức làm mờ phía sau thẻ", "Card backdrop blur amount")}>?</span>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={profileBlur}
-                          onChange={(e) => setProfileBlur(Number(e.target.value))}
-                          className="guns-range-slider"
-                          style={{ '--val': `${profileBlur}%` }}
-                        />
-                        <div className="guns-slider-marks">
-                          <span>20px</span>
-                          <span>50px</span>
-                          <span>80px</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Hiệu ứng nền: bấm để mở bảng (trái: lựa chọn, phải: demo) */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {L("Hiệu ứng nền", "Background Effects")}{' '}<DiamondIcon className="pro-diamond" />
-                      </label>
-                      <button
-                        type="button"
-                        className={`dark-action-box centered ${showBgEffects ? 'active' : ''}`}
-                        onClick={() => setShowBgEffects(true)}
-                      >
-                        <span className="input-lead-icon">
-                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-                          </svg>
-                        </span>
-                        <span className="action-box-text">
-                          {(() => {
-                            const cur = BACKGROUND_EFFECTS.find((e) => e[0] === (formData.effect || 'none'));
-                            return cur && cur[0] !== 'none' ? L(cur[1], cur[2]) : L('Chọn hiệu ứng', 'Choose an option');
-                          })()}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Row 2, Col 2: Username Effects */}
-                    <div className="custom-dark-field">
-                      <label>{L("Hiệu ứng tên", "Username Effects")}</label>
-                      <button
-                        type="button"
-                        className={`dark-action-box centered ${showUsernameEffects ? 'active' : ''}`}
-                        onClick={() => setShowUsernameEffects(true)}
-                      >
-                        <span className="input-lead-icon">
-                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="4 7 4 4 20 4 20 7" />
-                            <line x1="9" y1="20" x2="15" y2="20" />
-                            <line x1="12" y1="4" x2="12" y2="20" />
-                          </svg>
-                        </span>
-                        <span className="action-box-text">{L("Hiệu ứng tên", "Username Effects")}</span>
-                      </button>
-                    </div>
-
-                    {/* Row 2, Col 3: Location */}
-                    <div className="custom-dark-field">
-                      <label>{L("Vị trí", "Location")}</label>
-                      <div className="dark-input-box">
-                        <span className="input-lead-icon">
-                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                        </span>
-                        <input
-                          type="text"
-                          name="location"
-                          value={formData.location}
-                          onChange={handleChange}
-                          placeholder={L("Vị trí của tôi", "My Location")}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 2, Col 4: Glow Settings */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {L("Hiệu ứng phát sáng", "Glow Settings")}{' '}<span className="help-q-ico" title={L("Bật/tắt phát sáng neon cho từng phần", "Toggle neon glow on elements")}>?</span>
-                      </label>
-                      <div className="glow-chip-row">
-                        {[
-                          ['username', L('Tên', 'Name')],
-                          ['socials', L('Icon', 'Icons')],
-                          ['badges', L('Huy hiệu', 'Badges')]
-                        ].map(([key, text]) => (
-                          <button
-                            key={key}
-                            type="button"
-                            aria-pressed={Boolean(glowSettings[key])}
-                            className={`glow-chip ${glowSettings[key] ? 'on' : ''}`}
-                            onClick={() => toggleGlow(key)}
-                          >
-                            {text}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Khay mở rộng Discord Presence Widget */}
-                  {showWidgetManager && (
-                    <div className="guns-subdrawer">
-                      <div className="subdrawer-header">
-                        <strong>{L("Thẻ hoạt động — Discord Presence", "Profile Widget — Discord Presence")}</strong>
-                        <button type="button" onClick={() => setShowWidgetManager(false)}>✕</button>
-                      </div>
-                      <div className="subdrawer-grid four">
-                        <div className="custom-dark-field">
-                          <label>{t(language, 'profileEditor.presenceType')}</label>
-                          <div className="dark-input-box">
-                            <select name="presenceType" value={formData.presenceType} onChange={handleChange}>
-                              <option value="playing">{t(language, 'profileEditor.activityPlaying')}</option>
-                              <option value="listening">{t(language, 'profileEditor.activityListening')}</option>
-                              <option value="watching">{t(language, 'profileEditor.activityWatching')}</option>
-                              <option value="streaming">{t(language, 'profileEditor.activityStreaming')}</option>
-                              <option value="competing">{t(language, 'profileEditor.activityCompeting')}</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div className="custom-dark-field">
-                          <label>{t(language, 'profileEditor.presenceTitle')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              name="presenceTitle"
-                              value={formData.presenceTitle}
-                              onChange={handleChange}
-                              placeholder="Visual Studio Code"
-                            />
-                          </div>
-                        </div>
-                        <div className="custom-dark-field">
-                          <label>{t(language, 'profileEditor.presenceSubtitle')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              name="presenceSubtitle"
-                              value={formData.presenceSubtitle}
-                              onChange={handleChange}
-                              placeholder={L("Đang chỉnh globals.css", "Editing globals.css")}
-                            />
-                          </div>
-                        </div>
-                        <div className="custom-dark-field">
-                          <label>{L("Icon hoạt động", "Activity Icon")}</label>
-                          <div className="dark-input-box">
-                            <select name="presenceIcon" value={formData.presenceIcon} onChange={handleChange}>
-                              <option value="">{L("Ảnh đại diện", "Avatar")}</option>
-                              <optgroup label="Games">
-                                <option value="valorant">Valorant</option>
-                                <option value="lol">League of Legends</option>
-                                <option value="csgo">CS:GO</option>
-                                <option value="fivem">FiveM</option>
-                                <option value="minecraft">Minecraft</option>
-                              </optgroup>
-                              <optgroup label="Coding">
-                                <option value="js">JavaScript</option>
-                                <option value="react">React</option>
-                                <option value="css">CSS</option>
-                                <option value="html">HTML</option>
-                                <option value="python">Python</option>
-                              </optgroup>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+              {/* Menu header: Hủy, Premium, Ẩn hồ sơ, Lưu */}
+              <div className="editor-topbar">
+                <nav className="editor-menu" aria-label={L('Menu chỉnh sửa', 'Editor menu')}>
+                  <button type="button" className="editor-menu-item" onClick={() => navigate('/dashboard')}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+                    <span>{t(language, 'profileEditor.cancel')}</span>
+                  </button>
+                  {!isPremium && (
+                    <button type="button" className="editor-menu-item" onClick={() => navigate('/premium')}>
+                      <DiamondIcon size={14} />
+                      <span>Premium</span>
+                    </button>
                   )}
+                  <button
+                    type="button"
+                    className={`editor-menu-item${isHidden ? ' is-on' : ''}`}
+                    onClick={toggleHidden}
+                    title={isHidden
+                      ? L('Hồ sơ đang ẩn — bấm để hiện lại', 'Profile is hidden — click to show')
+                      : L('Ẩn hồ sơ với người khác', 'Hide profile from others')}
+                  >
+                    {isHidden ? (
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                    )}
+                    <span>{isHidden ? L('Đang ẩn', 'Hidden') : L('Ẩn hồ sơ', 'Hide')}</span>
+                  </button>
+                  <span className="editor-menu-sep" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="editor-menu-item editor-menu-save"
+                    onClick={handleSubmit}
+                    disabled={uploading || loading}
+                  >
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+                    <span>
+                      {uploading
+                        ? L('Đang tải lên...', 'Uploading...')
+                        : loading
+                          ? L('Đang lưu...', 'Saving...')
+                          : L('Lưu', 'Save')}
+                    </span>
+                  </button>
+                </nav>
+              </div>
 
-                  {/* Bảng Hiệu ứng nền & Hiệu ứng tên (trái: lựa chọn, phải: demo) */}
-                  <BackgroundEffectModal
-                    open={showBgEffects}
-                    onClose={() => setShowBgEffects(false)}
-                    value={formData.effect}
-                    onChange={(key) => setFormData((prev) => ({ ...prev, effect: key }))}
-                    isPremium={isPremium}
-                    L={L}
-                  />
-                  <UsernameEffectModal
-                    open={showUsernameEffects}
-                    onClose={() => setShowUsernameEffects(false)}
-                    L={L}
-                    name={formData.displayName || formData.username || 'KonOne'}
-                    bio={formData.bio || L('đây là mô tả của tôi', 'this is my description')}
-                    textColor={textColor}
-                    glowOn={Boolean(glowSettings.username)}
-                    font={textFontFamily}
-                    onFont={setTextFontFamily}
-                    text3D={text3DEffect}
-                    onText3D={setText3DEffect}
-                    nameScale={formData.nameScale}
-                    bioScale={formData.bioScale}
-                    onScale={(key, val) => setFormData((prev) => ({ ...prev, [key]: val }))}
-                  />
-                </div>
-              </section>
+              {/* WORKSPACE: Tạm ẩn Demo Profile để tập trung vào không gian chỉnh sửa đồng bộ */}
+              <div className={`editor-workspace ${SHOW_DEMO_PROFILE ? '' : 'demo-hidden'}`}>
+                <div className="editor-left-pane">
+                  {/* ================= SECTION 1: ASSETS UPLOADER ================= */}
+                  {renderAssetsUploaderSection()}
 
-              {/* ================= SECTION 3: COLOR CUSTOMIZATION ================= */}
-              <section className="guns-section">
-                <h2 className="guns-section-title">{L("Tùy chỉnh màu sắc", "Color Customization")}</h2>
-                <div className="guns-panel">
-                  <div className="color-custom-layout">
-                    <div className="color-fields-grid">
-                      {/* 1. Card Color (Màu thẻ) */}
-                      <div className="custom-dark-field">
-                        <label>{language === 'vi' ? "Màu thẻ" : 'Card Color'}</label>
-                        <label className="dark-color-pill">
-                          <span
-                            className="color-dot-preview"
-                            style={{ background: formData.lanyardCardColor || formData.cardColor || '#18161c' }}
-                          />
-                          <input
-                            type="text"
-                            value={formData.lanyardCardColor || formData.cardColor || '#18161c'}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setFormData((prev) => ({ ...prev, lanyardCardColor: val, cardColor: val }));
-                            }}
-                          />
-                          <input
-                            type="color"
-                            value={formData.lanyardCardColor || formData.cardColor || '#18161c'}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setFormData((prev) => ({ ...prev, lanyardCardColor: val, cardColor: val }));
-                            }}
-                            className="hidden-native-color"
-                          />
-                          <span className="color-pencil-ico">✎</span>
-                        </label>
-                      </div>
-
-                      {/* 2. Strap Color (Màu dây đeo thẻ & Viền điểm nhấn) */}
-                      {formData.layout === 'lanyard' && (
-                        <div className="custom-dark-field">
-                          <label>{language === 'vi' ? "Màu dây đeo thẻ" : 'Lanyard Strap Color'}</label>
-                          <label className="dark-color-pill">
-                            <span
-                              className="color-dot-preview"
-                              style={{ background: formData.lanyardStrapColor || '#f65c5c' }}
-                            />
+                  {/* ================= SECTION 2: GENERAL CUSTOMIZATION ================= */}
+                  <section className="guns-section">
+                    <h2 className="guns-section-title">{L("Tùy chỉnh chung", "General Customization")}</h2>
+                    <div className="guns-panel">
+                      <div className="general-custom-grid">
+                        {/* Mô tả: một thanh nhập dài ngang */}
+                        <div className="custom-dark-field general-span-all">
+                          <label>{L("Mô tả", "Description")}</label>
+                          <div className="dark-input-box">
+                            <span className="input-lead-icon text-a">A</span>
                             <input
                               type="text"
-                              name="lanyardStrapColor"
-                              value={formData.lanyardStrapColor || '#f65c5c'}
+                              name="bio"
+                              value={formData.bio}
                               onChange={handleChange}
+                              placeholder={L("đây là mô tả của tôi", "this is my description")}
                             />
-                            <input
-                              type="color"
-                              name="lanyardStrapColor"
-                              value={formData.lanyardStrapColor || '#f65c5c'}
-                              onChange={handleChange}
-                              className="hidden-native-color"
-                            />
-                            <span className="color-pencil-ico">✎</span>
+                          </div>
+                        </div>
+
+                        {/* Hai thanh kéo dưới Mô tả */}
+                        <div className="custom-dark-field general-span-half">
+                          <label>
+                            {L("Độ trong suốt thẻ", "Profile Opacity")}{' '}<span className="help-q-ico" title={L("Độ trong suốt nền thẻ", "Card background transparency")}>?</span>
                           </label>
+                          <div className="guns-slider-wrap">
+                            <input
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={profileOpacity}
+                              onChange={(e) => setProfileOpacity(Number(e.target.value))}
+                              className="guns-range-slider"
+                              style={{ '--val': `${profileOpacity}%` }}
+                            />
+                            <div className="guns-slider-marks">
+                              <span>20%</span>
+                              <span>50%</span>
+                              <span>80%</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="custom-dark-field general-span-half">
+                          <label>
+                            {L("Độ mờ thẻ", "Profile Blur")}{' '}<span className="help-q-ico" title={L("Mức làm mờ phía sau thẻ", "Card backdrop blur amount")}>?</span>
+                          </label>
+                          <div className="guns-slider-wrap">
+                            <input
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={profileBlur}
+                              onChange={(e) => setProfileBlur(Number(e.target.value))}
+                              className="guns-range-slider"
+                              style={{ '--val': `${profileBlur}%` }}
+                            />
+                            <div className="guns-slider-marks">
+                              <span>20px</span>
+                              <span>50px</span>
+                              <span>80px</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Hiệu ứng nền: bấm để mở bảng (trái: lựa chọn, phải: demo) */}
+                        <div className="custom-dark-field">
+                          <label>
+                            {L("Hiệu ứng nền", "Background Effects")}{' '}<DiamondIcon className="pro-diamond" />
+                          </label>
+                          <button
+                            type="button"
+                            className={`dark-action-box centered ${showBgEffects ? 'active' : ''}`}
+                            onClick={() => setShowBgEffects(true)}
+                          >
+                            <span className="input-lead-icon">
+                              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                              </svg>
+                            </span>
+                            <span className="action-box-text">
+                              {(() => {
+                                const cur = BACKGROUND_EFFECTS.find((e) => e[0] === (formData.effect || 'none'));
+                                return cur && cur[0] !== 'none' ? L(cur[1], cur[2]) : L('Chọn hiệu ứng', 'Choose an option');
+                              })()}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Row 2, Col 2: Username Effects */}
+                        <div className="custom-dark-field">
+                          <label>{L("Hiệu ứng tên", "Username Effects")}</label>
+                          <button
+                            type="button"
+                            className={`dark-action-box centered ${showUsernameEffects ? 'active' : ''}`}
+                            onClick={() => setShowUsernameEffects(true)}
+                          >
+                            <span className="input-lead-icon">
+                              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="4 7 4 4 20 4 20 7" />
+                                <line x1="9" y1="20" x2="15" y2="20" />
+                                <line x1="12" y1="4" x2="12" y2="20" />
+                              </svg>
+                            </span>
+                            <span className="action-box-text">{L("Hiệu ứng tên", "Username Effects")}</span>
+                          </button>
+                        </div>
+
+                        {/* Row 2, Col 3: Location */}
+                        <div className="custom-dark-field">
+                          <label>{L("Vị trí", "Location")}</label>
+                          <div className="dark-input-box">
+                            <span className="input-lead-icon">
+                              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                              </svg>
+                            </span>
+                            <input
+                              type="text"
+                              name="location"
+                              value={formData.location}
+                              onChange={handleChange}
+                              placeholder={L("Vị trí của tôi", "My Location")}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Row 2, Col 4: Glow Settings */}
+                        <div className="custom-dark-field">
+                          <label>
+                            {L("Hiệu ứng phát sáng", "Glow Settings")}{' '}<span className="help-q-ico" title={L("Bật/tắt phát sáng neon cho từng phần", "Toggle neon glow on elements")}>?</span>
+                          </label>
+                          <div className="glow-chip-row">
+                            {[
+                              ['username', L('Tên', 'Name')],
+                              ['socials', L('Icon', 'Icons')],
+                              ['badges', L('Huy hiệu', 'Badges')]
+                            ].map(([key, text]) => (
+                              <button
+                                key={key}
+                                type="button"
+                                aria-pressed={Boolean(glowSettings[key])}
+                                className={`glow-chip ${glowSettings[key] ? 'on' : ''}`}
+                                onClick={() => toggleGlow(key)}
+                              >
+                                {text}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Khay mở rộng Discord Presence Widget */}
+                      {showWidgetManager && (
+                        <div className="guns-subdrawer">
+                          <div className="subdrawer-header">
+                            <strong>{L("Thẻ hoạt động — Discord Presence", "Profile Widget — Discord Presence")}</strong>
+                            <button type="button" onClick={() => setShowWidgetManager(false)}>✕</button>
+                          </div>
+                          <div className="subdrawer-grid four">
+                            <div className="custom-dark-field">
+                              <label>{t(language, 'profileEditor.presenceType')}</label>
+                              <div className="dark-input-box">
+                                <select name="presenceType" value={formData.presenceType} onChange={handleChange}>
+                                  <option value="playing">{t(language, 'profileEditor.activityPlaying')}</option>
+                                  <option value="listening">{t(language, 'profileEditor.activityListening')}</option>
+                                  <option value="watching">{t(language, 'profileEditor.activityWatching')}</option>
+                                  <option value="streaming">{t(language, 'profileEditor.activityStreaming')}</option>
+                                  <option value="competing">{t(language, 'profileEditor.activityCompeting')}</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div className="custom-dark-field">
+                              <label>{t(language, 'profileEditor.presenceTitle')}</label>
+                              <div className="dark-input-box">
+                                <input
+                                  type="text"
+                                  name="presenceTitle"
+                                  value={formData.presenceTitle}
+                                  onChange={handleChange}
+                                  placeholder="Visual Studio Code"
+                                />
+                              </div>
+                            </div>
+                            <div className="custom-dark-field">
+                              <label>{t(language, 'profileEditor.presenceSubtitle')}</label>
+                              <div className="dark-input-box">
+                                <input
+                                  type="text"
+                                  name="presenceSubtitle"
+                                  value={formData.presenceSubtitle}
+                                  onChange={handleChange}
+                                  placeholder={L("Đang chỉnh globals.css", "Editing globals.css")}
+                                />
+                              </div>
+                            </div>
+                            <div className="custom-dark-field">
+                              <label>{L("Icon hoạt động", "Activity Icon")}</label>
+                              <div className="dark-input-box">
+                                <select name="presenceIcon" value={formData.presenceIcon} onChange={handleChange}>
+                                  <option value="">{L("Ảnh đại diện", "Avatar")}</option>
+                                  <optgroup label="Games">
+                                    <option value="valorant">Valorant</option>
+                                    <option value="lol">League of Legends</option>
+                                    <option value="csgo">CS:GO</option>
+                                    <option value="fivem">FiveM</option>
+                                    <option value="minecraft">Minecraft</option>
+                                  </optgroup>
+                                  <optgroup label="Coding">
+                                    <option value="js">JavaScript</option>
+                                    <option value="react">React</option>
+                                    <option value="css">CSS</option>
+                                    <option value="html">HTML</option>
+                                    <option value="python">Python</option>
+                                  </optgroup>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       )}
 
-                      {/* 3. Text Color */}
-                      <div className="custom-dark-field">
-                        <label>{L("Màu chữ", "Text Color")}</label>
-                        <label className="dark-color-pill">
-                          <span className="color-dot-preview" style={{ background: textColor }} />
-                          <input
-                            type="text"
-                            value={textColor}
-                            onChange={(e) => setTextColor(e.target.value)}
-                          />
-                          <input
-                            type="color"
-                            value={textColor}
-                            onChange={(e) => setTextColor(e.target.value)}
-                            className="hidden-native-color"
-                          />
-                          <span className="color-pencil-ico">✎</span>
-                        </label>
-                      </div>
-
-                      {/* 4. Background Color */}
-                      <div className="custom-dark-field">
-                        <label>{L("Màu nền", "Background Color")}</label>
-                        <label className="dark-color-pill">
-                          <span className="color-dot-preview" style={{ background: bgColor }} />
-                          <input
-                            type="text"
-                            value={bgColor}
-                            onChange={(e) => setBgColor(e.target.value)}
-                          />
-                          <input
-                            type="color"
-                            value={bgColor}
-                            onChange={(e) => setBgColor(e.target.value)}
-                            className="hidden-native-color"
-                          />
-                          <span className="color-pencil-ico">✎</span>
-                        </label>
-                      </div>
+                      {/* Bảng Hiệu ứng nền & Hiệu ứng tên (trái: lựa chọn, phải: demo) */}
+                      <BackgroundEffectModal
+                        open={showBgEffects}
+                        onClose={() => setShowBgEffects(false)}
+                        value={formData.effect}
+                        onChange={(key) => setFormData((prev) => ({ ...prev, effect: key }))}
+                        isPremium={isPremium}
+                        L={L}
+                      />
+                      <UsernameEffectModal
+                        open={showUsernameEffects}
+                        onClose={() => setShowUsernameEffects(false)}
+                        L={L}
+                        name={formData.displayName || formData.username || 'KonOne'}
+                        bio={formData.bio || L('đây là mô tả của tôi', 'this is my description')}
+                        textColor={textColor}
+                        glowOn={Boolean(glowSettings.username)}
+                        font={textFontFamily}
+                        onFont={setTextFontFamily}
+                        text3D={text3DEffect}
+                        onText3D={setText3DEffect}
+                        nameScale={formData.nameScale}
+                        bioScale={formData.bioScale}
+                        onScale={(key, val) => setFormData((prev) => ({ ...prev, [key]: val }))}
+                      />
                     </div>
+                  </section>
 
-                    <div className="color-gradient-cta">
-                      <button
-                        type="button"
-                        className={`enable-gradient-btn ${profileGradient ? 'active' : ''}`}
-                        onClick={() => setProfileGradient((v) => !v)}
-                      >
-                        {profileGradient
-                          ? L('Đang bật nền chuyển sắc', 'Profile Gradient Enabled')
-                          : L('Bật nền chuyển sắc', 'Enable Profile Gradient')}
-                      </button>
-                    </div>
+                  {/* ================= SECTION 3: COLOR CUSTOMIZATION ================= */}
+                  <section className="guns-section">
+                    <h2 className="guns-section-title">{L("Tùy chỉnh màu sắc", "Color Customization")}</h2>
+                    <div className="guns-panel">
+                      <div className="color-custom-layout">
+                        <div className="color-fields-grid">
+                          {/* 1. Card Color (Màu thẻ) */}
+                          <div className="custom-dark-field">
+                            <label>{language === 'vi' ? "Màu thẻ" : 'Card Color'}</label>
+                            <label className="dark-color-pill">
+                              <span
+                                className="color-dot-preview"
+                                style={{ background: formData.lanyardCardColor || formData.cardColor || '#18161c' }}
+                              />
+                              <input
+                                type="text"
+                                value={formData.lanyardCardColor || formData.cardColor || '#18161c'}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setFormData((prev) => ({ ...prev, lanyardCardColor: val, cardColor: val }));
+                                }}
+                              />
+                              <input
+                                type="color"
+                                value={formData.lanyardCardColor || formData.cardColor || '#18161c'}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setFormData((prev) => ({ ...prev, lanyardCardColor: val, cardColor: val }));
+                                }}
+                                className="hidden-native-color"
+                              />
+                              <span className="color-pencil-ico">✎</span>
+                            </label>
+                          </div>
 
-                    {profileGradient && (
-                      <div className="gradient-colors-row">
-                        {[
-                          ['gradientFrom', L('Màu chuyển 1', 'Gradient color 1'), formData.lanyardCardColor || formData.cardColor || '#18161c'],
-                          ['gradientTo', L('Màu chuyển 2', 'Gradient color 2'), formData.lanyardStrapColor || accentColor || '#f65c5c']
-                        ].map(([key, text, fallback]) => {
-                          const val = formData[key] || fallback;
-                          const hex = /^#[0-9a-f]{6}$/i.test(val) ? val : '#18161c';
-                          return (
-                            <div className="custom-dark-field" key={key}>
-                              <label>
-                                {text}
-                                {formData[key] && (
-                                  <button
-                                    type="button"
-                                    className="color-reset-link"
-                                    onClick={() => setFormData((prev) => ({ ...prev, [key]: '' }))}
-                                  >
-                                    {L('Mặc định', 'Reset')}
-                                  </button>
-                                )}
-                              </label>
+                          {/* 2. Strap Color (Màu dây đeo thẻ & Viền điểm nhấn) */}
+                          {formData.layout === 'lanyard' && (
+                            <div className="custom-dark-field">
+                              <label>{language === 'vi' ? "Màu dây đeo thẻ" : 'Lanyard Strap Color'}</label>
                               <label className="dark-color-pill">
-                                <span className="color-dot-preview" style={{ background: val }} />
+                                <span
+                                  className="color-dot-preview"
+                                  style={{ background: formData.lanyardStrapColor || '#f65c5c' }}
+                                />
                                 <input
                                   type="text"
-                                  value={val}
-                                  onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                                  name="lanyardStrapColor"
+                                  value={formData.lanyardStrapColor || '#f65c5c'}
+                                  onChange={handleChange}
                                 />
                                 <input
                                   type="color"
-                                  value={hex}
-                                  onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                                  name="lanyardStrapColor"
+                                  value={formData.lanyardStrapColor || '#f65c5c'}
+                                  onChange={handleChange}
                                   className="hidden-native-color"
                                 />
                                 <span className="color-pencil-ico">✎</span>
                               </label>
                             </div>
-                          );
-                        })}
+                          )}
+
+                          {/* 3. Text Color */}
+                          <div className="custom-dark-field">
+                            <label>{L("Màu chữ", "Text Color")}</label>
+                            <label className="dark-color-pill">
+                              <span className="color-dot-preview" style={{ background: textColor }} />
+                              <input
+                                type="text"
+                                value={textColor}
+                                onChange={(e) => setTextColor(e.target.value)}
+                              />
+                              <input
+                                type="color"
+                                value={textColor}
+                                onChange={(e) => setTextColor(e.target.value)}
+                                className="hidden-native-color"
+                              />
+                              <span className="color-pencil-ico">✎</span>
+                            </label>
+                          </div>
+
+                          {/* 4. Background Color */}
+                          <div className="custom-dark-field">
+                            <label>{L("Màu nền", "Background Color")}</label>
+                            <label className="dark-color-pill">
+                              <span className="color-dot-preview" style={{ background: bgColor }} />
+                              <input
+                                type="text"
+                                value={bgColor}
+                                onChange={(e) => setBgColor(e.target.value)}
+                              />
+                              <input
+                                type="color"
+                                value={bgColor}
+                                onChange={(e) => setBgColor(e.target.value)}
+                                className="hidden-native-color"
+                              />
+                              <span className="color-pencil-ico">✎</span>
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="color-gradient-cta">
+                          <button
+                            type="button"
+                            className={`enable-gradient-btn ${profileGradient ? 'active' : ''}`}
+                            onClick={() => setProfileGradient((v) => !v)}
+                          >
+                            {profileGradient
+                              ? L('Đang bật nền chuyển sắc', 'Profile Gradient Enabled')
+                              : L('Bật nền chuyển sắc', 'Enable Profile Gradient')}
+                          </button>
+                        </div>
+
+                        {profileGradient && (
+                          <div className="gradient-colors-row">
+                            {[
+                              ['gradientFrom', L('Màu chuyển 1', 'Gradient color 1'), formData.lanyardCardColor || formData.cardColor || '#18161c'],
+                              ['gradientTo', L('Màu chuyển 2', 'Gradient color 2'), formData.lanyardStrapColor || accentColor || '#f65c5c']
+                            ].map(([key, text, fallback]) => {
+                              const val = formData[key] || fallback;
+                              const hex = /^#[0-9a-f]{6}$/i.test(val) ? val : '#18161c';
+                              return (
+                                <div className="custom-dark-field" key={key}>
+                                  <label>
+                                    {text}
+                                    {formData[key] && (
+                                      <button
+                                        type="button"
+                                        className="color-reset-link"
+                                        onClick={() => setFormData((prev) => ({ ...prev, [key]: '' }))}
+                                      >
+                                        {L('Mặc định', 'Reset')}
+                                      </button>
+                                    )}
+                                  </label>
+                                  <label className="dark-color-pill">
+                                    <span className="color-dot-preview" style={{ background: val }} />
+                                    <input
+                                      type="text"
+                                      value={val}
+                                      onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                                    />
+                                    <input
+                                      type="color"
+                                      value={hex}
+                                      onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                                      className="hidden-native-color"
+                                    />
+                                    <span className="color-pencil-ico">✎</span>
+                                  </label>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
+                    </div>
+                  </section>
+
+                  {/* ================= SECTION 4: OTHER CUSTOMIZATION ================= */}
+                  <section className="guns-section">
+                    <h2 className="guns-section-title">{L("Tùy chỉnh khác", "Other Customization")}</h2>
+                    <div className="guns-panel">
+                      <div className="other-toggles-grid">
+                        <div className="other-toggle-item">
+                          <label>
+                            {L("Icon đơn sắc", "Monochrome Icons")}{' '}<span className="help-q-ico">?</span>
+                          </label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.monochromeIcons}
+                            className={`guns-switch ${otherSettings.monochromeIcons ? 'on' : ''}`}
+                            onClick={() => toggleOther('monochromeIcons')}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>
+                            {L("Đảo màu khung", "Swap Box Colors")}{' '}<span className="help-q-ico">?</span>
+                          </label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.swapBoxColors}
+                            className={`guns-switch ${otherSettings.swapBoxColors ? 'on' : ''}`}
+                            onClick={() => toggleOther('swapBoxColors')}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Nút chỉnh âm lượng", "Volume Control")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.volumeControl}
+                            className={`guns-switch ${otherSettings.volumeControl ? 'on' : ''}`}
+                            onClick={() => toggleOther('volumeControl')}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Dùng avatar Discord", "Use Discord Avatar")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.useDiscordAvatar}
+                            className={`guns-switch ${otherSettings.useDiscordAvatar ? 'on' : ''}`}
+                            onClick={() => toggleOther('useDiscordAvatar')}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Khung trang trí avatar Discord", "Discord Avatar Decoration")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.discordAvatarDecoration}
+                            className={`guns-switch ${otherSettings.discordAvatarDecoration ? 'on' : ''}`}
+                            onClick={() => toggleOther('discordAvatarDecoration')}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Hiển thị liên kết", "Show Links")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.showLinks !== false}
+                            className={`guns-switch ${otherSettings.showLinks !== false ? 'on' : ''}`}
+                            onClick={() => setOtherSettings((prev) => ({ ...prev, showLinks: prev.showLinks === false }))}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* ================= PREMIUM ================= */}
+                  <div className="premium-banner" role="separator">
+                    <span>
+                      {L('Muốn có tính năng độc quyền? Mở khóa thêm với', 'Want exclusive features? Unlock more with')}
+                    </span>
+                    {isPremium ? (
+                      <strong className="premium-banner-link">
+                        <DiamondIcon size={16} /> Premium
+                      </strong>
+                    ) : (
+                      <button type="button" className="premium-banner-link" onClick={() => navigate('/premium')}>
+                        <DiamondIcon size={16} /> Premium
+                      </button>
                     )}
                   </div>
-                </div>
-              </section>
 
-              {/* ================= SECTION 4: OTHER CUSTOMIZATION ================= */}
-              <section className="guns-section">
-                <h2 className="guns-section-title">{L("Tùy chỉnh khác", "Other Customization")}</h2>
-                <div className="guns-panel">
-                  <div className="other-toggles-grid">
-                    <div className="other-toggle-item">
-                      <label>
-                        {L("Icon đơn sắc", "Monochrome Icons")}{' '}<span className="help-q-ico">?</span>
-                      </label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.monochromeIcons}
-                        className={`guns-switch ${otherSettings.monochromeIcons ? 'on' : ''}`}
-                        onClick={() => toggleOther('monochromeIcons')}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
+                  {/* Khung Lựa chọn bố cục */}
+                  <section className="guns-section premium-frame">
+                    <div className="layout-strip-card">
+                      <div className="layout-strip-meta">
+                        <div>
+                          <strong className="layout-strip-title">{L('Bố cục hồ sơ', 'Profile Layout')}</strong>
+                          <span className="layout-strip-sub">
+                            {L('Chọn kiểu hiển thị cho trang công khai của bạn', 'Choose how your public profile is presented')}
+                          </span>
+                        </div>
+                      </div>
 
-                    <div className="other-toggle-item">
-                      <label>
-                        {L("Đảo màu khung", "Swap Box Colors")}{' '}<span className="help-q-ico">?</span>
-                      </label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.swapBoxColors}
-                        className={`guns-switch ${otherSettings.swapBoxColors ? 'on' : ''}`}
-                        onClick={() => toggleOther('swapBoxColors')}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
+                      <div className="demo-layout-switcher" role="tablist" aria-label={L('Chuyển bố cục', 'Layout Switcher')}>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'card' || !formData.layout}
+                          className={`layout-switch-btn ${formData.layout === 'card' || !formData.layout ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('card')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                          </svg>
+                          <span>{L('Basic', 'Basic')}</span>
+                        </button>
 
-                    <div className="other-toggle-item">
-                      <label>{L("Nút chỉnh âm lượng", "Volume Control")}</label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.volumeControl}
-                        className={`guns-switch ${otherSettings.volumeControl ? 'on' : ''}`}
-                        onClick={() => toggleOther('volumeControl')}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'lanyard'}
+                          className={`layout-switch-btn ${formData.layout === 'lanyard' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('lanyard')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 2v5" />
+                            <rect x="5" y="7" width="14" height="15" rx="3" />
+                            <circle cx="12" cy="13" r="2.5" />
+                          </svg>
+                          <span>{L('Thẻ treo', 'Lanyard')}</span>
+                          {!isPremium && <DiamondIcon className="layout-pro-tag" />}
+                        </button>
 
-                    <div className="other-toggle-item">
-                      <label>{L("Dùng avatar Discord", "Use Discord Avatar")}</label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.useDiscordAvatar}
-                        className={`guns-switch ${otherSettings.useDiscordAvatar ? 'on' : ''}`}
-                        onClick={() => toggleOther('useDiscordAvatar')}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-
-                    <div className="other-toggle-item">
-                      <label>{L("Khung trang trí avatar Discord", "Discord Avatar Decoration")}</label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.discordAvatarDecoration}
-                        className={`guns-switch ${otherSettings.discordAvatarDecoration ? 'on' : ''}`}
-                        onClick={() => toggleOther('discordAvatarDecoration')}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-
-                    <div className="other-toggle-item">
-                      <label>{L("Hiển thị liên kết", "Show Links")}</label>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={otherSettings.showLinks !== false}
-                        className={`guns-switch ${otherSettings.showLinks !== false ? 'on' : ''}`}
-                        onClick={() => setOtherSettings((prev) => ({ ...prev, showLinks: prev.showLinks === false }))}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-
-                  </div>
-                </div>
-              </section>
-
-              {/* ================= PREMIUM ================= */}
-              <div className="premium-banner" role="separator">
-                <span>
-                  {L('Muốn có tính năng độc quyền? Mở khóa thêm với', 'Want exclusive features? Unlock more with')}
-                </span>
-                {isPremium ? (
-                  <strong className="premium-banner-link">
-                    <DiamondIcon size={16} /> Premium
-                  </strong>
-                ) : (
-                  <button type="button" className="premium-banner-link" onClick={() => navigate('/premium')}>
-                    <DiamondIcon size={16} /> Premium
-                  </button>
-                )}
-              </div>
-
-              {/* Khung Lựa chọn bố cục */}
-              <section className="guns-section premium-frame">
-                  <div className="layout-strip-card">
-                    <div className="layout-strip-meta">
-                      <div>
-                        <strong className="layout-strip-title">{L('Bố cục hồ sơ', 'Profile Layout')}</strong>
-                        <span className="layout-strip-sub">
-                          {L('Chọn kiểu hiển thị cho trang công khai của bạn', 'Choose how your public profile is presented')}
-                        </span>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'web'}
+                          className={`layout-switch-btn ${formData.layout === 'web' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('web')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="3" width="20" height="18" rx="2" />
+                            <line x1="2" y1="8" x2="22" y2="8" />
+                            <line x1="9" y1="13" x2="19" y2="13" />
+                          </svg>
+                          <span>{L('Bố cục WEB', 'WEB')}</span>
+                          {!isPremium && <DiamondIcon className="layout-pro-tag" />}
+                        </button>
                       </div>
                     </div>
+                  </section>
 
-                    <div className="demo-layout-switcher" role="tablist" aria-label={L('Chuyển bố cục', 'Layout Switcher')}>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={formData.layout === 'card' || !formData.layout}
-                        className={`layout-switch-btn ${formData.layout === 'card' || !formData.layout ? 'active' : ''}`}
-                        onClick={() => handleLayoutSwitch('card')}
-                      >
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="3" y="4" width="18" height="16" rx="2" />
-                          <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                        <span>{L('Basic', 'Basic')}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={formData.layout === 'lanyard'}
-                        className={`layout-switch-btn ${formData.layout === 'lanyard' ? 'active' : ''}`}
-                        onClick={() => handleLayoutSwitch('lanyard')}
-                      >
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12 2v5" />
-                          <rect x="5" y="7" width="14" height="15" rx="3" />
-                          <circle cx="12" cy="13" r="2.5" />
-                        </svg>
-                        <span>{L('Thẻ treo', 'Lanyard')}</span>
-                        {!isPremium && <DiamondIcon className="layout-pro-tag" />}
-                      </button>
-
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={formData.layout === 'web'}
-                        className={`layout-switch-btn ${formData.layout === 'web' ? 'active' : ''}`}
-                        onClick={() => handleLayoutSwitch('web')}
-                      >
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="2" y="3" width="20" height="18" rx="2" />
-                          <line x1="2" y1="8" x2="22" y2="8" />
-                          <line x1="9" y1="13" x2="19" y2="13" />
-                        </svg>
-                        <span>{L('Bố cục WEB', 'WEB')}</span>
-                        {!isPremium && <DiamondIcon className="layout-pro-tag" />}
-                      </button>
+                  {/* Khung Hiệu ứng nền video */}
+                  <section className="guns-section premium-frame">
+                    <div className="splash-section-head">
+                      <h2 className="guns-section-title">
+                        {L('Hiệu ứng nền video', 'Video Background Effects')}
+                        <DiamondIcon className="pro-diamond" size={16} style={{ marginLeft: 8 }} />
+                      </h2>
                     </div>
-                  </div>
-                </section>
-
-              {/* Khung Hiệu ứng nền video */}
-              <section className="guns-section premium-frame">
-                <div className="splash-section-head">
-                  <h2 className="guns-section-title">
-                    {L('Hiệu ứng nền video', 'Video Background Effects')}
-                    <DiamondIcon className="pro-diamond" size={16} style={{ marginLeft: 8 }} />
-                  </h2>
-                </div>
-                <div className="guns-panel">
-                  <div className="video-fx-layout">
-                    <div className="video-fx-left">
-                      <label className="bg-modal-label">{L('Link video nền', 'Background video link')}</label>
-                      <div className="dark-input-box">
-                        <input
-                          type="url"
-                          name="backgroundVideo"
-                          value={formData.backgroundVideo}
-                          onChange={handleChange}
-                          placeholder={isPremium ? 'https://youtube.com/watch?v=... hoặc https://.../video.mp4' : 'Link YouTube / .mp4 (Premium để lưu)'}
-                        />
-                      </div>
-                      <p className="bg-modal-note video-fx-note">
-                        {L('Dán link YouTube hoặc link video trực tiếp (.mp4, .webm) để làm video nền.', 'Paste a YouTube link or a direct video link (.mp4, .webm) as your background video.')}
-                      </p>
-                    </div>
-
-                    <div className="video-fx-right">
-                      <label className="bg-modal-label">{L('Hiệu ứng', 'Effects')}</label>
-                      <div className="video-fx-grid" aria-disabled="true">
-                        {[0, 1, 2, 3, 4, 5].map((i) => (
-                          <span className="video-fx-chip" key={i} />
-                        ))}
-                      </div>
-                      <p className="bg-modal-note video-fx-note">
-                        {L('Các hiệu ứng video sẽ được cập nhật sớm.', 'Video effects will be added soon.')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* Khung Hiệu ứng chuột */}
-              {/* ================= SECTION 3.5: CURSOR EFFECT CUSTOMIZATION (SPLASH CURSOR & BLOB CURSOR) ================= */}
-              <section className="guns-section premium-frame">
-                <div className="splash-section-head">
-                  <h2 className="guns-section-title">
-                    {language === 'vi' ? "Hiệu ứng Chuột" : 'Cursor Effects (Splash & Blob Cursor)'}
-                    <DiamondIcon className="pro-diamond" size={16} style={{ marginLeft: 8 }} />
-                  </h2>
-
-                </div>
-
-                <div className="cursor-fx-layout">
-                <div className="cursor-fx-main">
-                {CURSOR_FX_IDS.includes(cursorTab) ? (
-                <div className="guns-panel">
-                  <div className="cursor-panel-topbar">
-                    <span className="cursor-panel-subtitle">
-                      {cursorTab === 'bubble' && L('Bong bóng bay lên theo chuột', 'Bubbles float up from the cursor')}
-                      {cursorTab === 'rainbow' && L('Vệt cầu vồng đuổi theo chuột', 'Rainbow trail following the cursor')}
-                      {cursorTab === 'trail3d' && L('Chuỗi con trỏ nối đuôi nhau', 'A chain of cursors trailing behind')}
-                      {cursorTab === 'canvas' && L('Dây sáng nhiều màu uốn lượn theo chuột', 'Glowing multicolor ribbons following the cursor')}
-                    </span>
-                    <div className="splash-master-toggle">
-                      <span>{cursorFx.id === cursorTab ? L('Đang bật', 'Enabled') : L('Đang tắt', 'Disabled')}</span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={cursorFx.id === cursorTab}
-                        className={`guns-switch ${cursorFx.id === cursorTab ? 'on' : ''}`}
-                        onClick={() => setCursorFx((prev) => ({ ...prev, id: prev.id === cursorTab ? '' : cursorTab }))}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {(cursorTab === 'rainbow' || cursorTab === 'trail3d') && (
-                    <div className="splash-sliders-grid">
-                      {(cursorTab === 'rainbow'
-                        ? [
-                            ['length', L('Độ dài vệt', 'Trail length'), 5, 40, 1],
-                            ['size', L('Độ dày', 'Thickness'), 1, 8, 0.5],
-                            ['trailSpeed', L('Độ đuổi theo', 'Follow speed'), 0.1, 0.9, 0.05]
-                          ]
-                        : [
-                            ['particles', L('Số lượng', 'Count'), 5, 30, 1],
-                            ['rate', L('Độ đuổi theo', 'Follow speed'), 0.1, 0.9, 0.05]
-                          ]
-                      ).map(([key, label, min, max, step]) => (
-                        <div className="custom-dark-field" key={key}>
-                          <label>{label}: <strong>{cursorFx[key]}</strong></label>
-                          <div className="guns-slider-wrap">
+                    <div className="guns-panel">
+                      <div className="video-fx-layout">
+                        <div className="video-fx-left">
+                          <label className="bg-modal-label">{L('Link video nền', 'Background video link')}</label>
+                          <div className="dark-input-box">
                             <input
-                              type="range" min={min} max={max} step={step}
-                              value={cursorFx[key]}
-                              onChange={(e) => setCursorFx((prev) => ({ ...prev, id: cursorTab, [key]: Number(e.target.value) }))}
-                              className="guns-range-slider"
-                              style={{ '--val': `${((cursorFx[key] - min) / (max - min)) * 100}%` }}
+                              type="url"
+                              name="backgroundVideo"
+                              value={formData.backgroundVideo}
+                              onChange={handleChange}
+                              placeholder={isPremium ? 'https://youtube.com/watch?v=... hoặc https://.../video.mp4' : 'Link YouTube / .mp4 (Premium để lưu)'}
                             />
                           </div>
+                          <p className="bg-modal-note video-fx-note">
+                            {L('Dán link YouTube hoặc link video trực tiếp (.mp4, .webm) để làm video nền.', 'Paste a YouTube link or a direct video link (.mp4, .webm) as your background video.')}
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                ) : cursorTab === 'splash' ? (
-                <div className="guns-panel">
-                  <div className="cursor-panel-topbar">
-                    <span className="cursor-panel-subtitle">
-                      {language === 'vi'
-                        ? "Hiệu ứng sóng nước chuyển màu theo chuột"
-                        : 'Fluid WebGL2 color wave trail (@react-bits/SplashCursor-JS-CSS)'}
-                    </span>
-                    <div className="splash-master-toggle">
-                      <span>
-                        {splashCursor.enabled
-                          ? (language === 'vi' ? 'Đang bật Splash' : 'Splash Enabled')
-                          : (language === 'vi' ? 'Đang tắt' : 'Disabled')}
-                      </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={splashCursor.enabled}
-                        className={`guns-switch ${splashCursor.enabled ? 'on' : ''}`}
-                        onClick={() => setSplashCursor((prev) => ({ ...prev, enabled: !prev.enabled }))}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-                  </div>
 
-                  {/* Tùy chọn Rainbow / Click Splash */}
-                  <div className="splash-top-controls">
-                    <div className="splash-quick-switches">
-                      <div className="other-toggle-item">
-                        <label>{language === 'vi' ? "Chế độ Cầu vồng" : 'Rainbow Spectrum'}</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={splashCursor.rainbow}
-                          className={`guns-switch ${splashCursor.rainbow ? 'on' : ''}`}
-                          onClick={() =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, rainbow: !prev.rainbow }))
-                          }
-                        >
-                          <span className="switch-knob" />
-                        </button>
-                      </div>
-
-                      <div className="other-toggle-item">
-                        <label>{language === 'vi' ? "Bung sóng khi Click" : 'Click Splash Burst'}</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={splashCursor.clickSplash}
-                          className={`guns-switch ${splashCursor.clickSplash ? 'on' : ''}`}
-                          onClick={() =>
-                            setSplashCursor((prev) => ({ ...prev, clickSplash: !prev.clickSplash }))
-                          }
-                        >
-                          <span className="switch-knob" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3 Ô chọn màu chuột tùy chỉnh (hiển thị rõ để người dùng tự phối 3 màu) */}
-                  <div className="splash-colors-grid">
-                    {[0, 1, 2].map((idx) => {
-                      const cVal = (splashCursor.colors && splashCursor.colors[idx]) || '#f65c5c';
-                      return (
-                        <div className="custom-dark-field" key={idx}>
-                          <label>
-                            {language === 'vi' ? `Màu hiệu ứng chuột #${idx + 1}` : `Splash Color #${idx + 1}`}
-                          </label>
-                          <label className={`dark-color-pill ${splashCursor.rainbow ? 'is-dimmed' : ''}`}>
-                            <span className="color-dot-preview" style={{ background: cVal }} />
-                            <input
-                              type="text"
-                              value={cVal}
-                              onChange={(e) => {
-                                const nextColors = [...(splashCursor.colors || ['#f65c5c', '#dc2626', '#a21caf'])];
-                                nextColors[idx] = e.target.value;
-                                setSplashCursor((prev) => ({
-                                  ...prev,
-                                  enabled: true,
-                                  rainbow: false,
-                                  colors: nextColors
-                                }));
-                              }}
-                            />
-                            <input
-                              type="color"
-                              value={cVal}
-                              onChange={(e) => {
-                                const nextColors = [...(splashCursor.colors || ['#f65c5c', '#dc2626', '#a21caf'])];
-                                nextColors[idx] = e.target.value;
-                                setSplashCursor((prev) => ({
-                                  ...prev,
-                                  enabled: true,
-                                  rainbow: false,
-                                  colors: nextColors
-                                }));
-                              }}
-                              className="hidden-native-color"
-                            />
-                            <span className="color-pencil-ico">✎</span>
-                          </label>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* 6 Thanh trượt tinh chỉnh — thu gọn, bấm mới mở */}
-                  <button
-                    type="button"
-                    className={`cursor-tuning-toggle ${showCursorTuning ? 'open' : ''}`}
-                    aria-expanded={showCursorTuning}
-                    onClick={() => setShowCursorTuning((v) => !v)}
-                  >
-                    <span>{language === 'vi' ? 'Tinh chỉnh nâng cao' : 'Advanced tuning'}</span>
-                    <span className="cursor-tuning-summary">
-                      Size {splashCursor.size} · Swirl {splashCursor.swirl} · Force {splashCursor.force}
-                    </span>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                  {showCursorTuning && (
-                  <div className="splash-sliders-grid">
-                    {/* 1. Size */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Kích thước vệt" : 'Splash Size'}: <strong>{splashCursor.size}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0.2"
-                          max="2.5"
-                          step="0.1"
-                          value={splashCursor.size}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, size: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${((splashCursor.size - 0.2) / 2.3) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 2. Swirl */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ xoáy" : 'Vortex Swirl'}: <strong>{splashCursor.swirl}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="10"
-                          step="0.5"
-                          value={splashCursor.swirl}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, swirl: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${(splashCursor.swirl / 10) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 3. Force */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Lực đẩy" : 'Push Force'}: <strong>{splashCursor.force}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0.2"
-                          max="3"
-                          step="0.1"
-                          value={splashCursor.force}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, force: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${((splashCursor.force - 0.2) / 2.8) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 4. Trail */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ lưu vệt" : 'Trail Length'}: <strong>{splashCursor.trail}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0.2"
-                          max="3"
-                          step="0.1"
-                          value={splashCursor.trail}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, trail: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${((splashCursor.trail - 0.2) / 2.8) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 5. Intensity */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Cường độ màu" : 'Color Intensity'}: <strong>{splashCursor.intensity}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0.2"
-                          max="2.5"
-                          step="0.1"
-                          value={splashCursor.intensity}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, intensity: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${((splashCursor.intensity - 0.2) / 2.3) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 6. Glow */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Phát sáng" : 'Bloom Glow'}: <strong>{splashCursor.glow}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.05"
-                          value={splashCursor.glow}
-                          onChange={(e) =>
-                            setSplashCursor((prev) => ({ ...prev, enabled: true, glow: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${splashCursor.glow * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  )}
-                </div>
-                ) : (
-                <div className="guns-panel">
-                  <div className="cursor-panel-topbar">
-                    <span className="cursor-panel-subtitle">
-                      {language === 'vi'
-                        ? "Hiệu ứng giọt chất lỏng 3D Three.js"
-                        : '3D Metaball Liquid Blob Cursor (@react-bits/BlobCursor-JS-CSS)'}
-                    </span>
-                    <div className="splash-master-toggle">
-                      <span>
-                        {blobCursor.enabled
-                          ? (language === 'vi' ? 'Đang bật Blob 3D' : 'Blob 3D Enabled')
-                          : (language === 'vi' ? 'Đang tắt' : 'Disabled')}
-                      </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={blobCursor.enabled}
-                        className={`guns-switch ${blobCursor.enabled ? 'on' : ''}`}
-                        onClick={() => setBlobCursor((prev) => ({ ...prev, enabled: !prev.enabled }))}
-                      >
-                        <span className="switch-knob" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Hàng 1: Chất liệu (Material), Màu sắc (Color), Hòa trộn (Blend Mode) */}
-                  <div className="splash-colors-grid">
-                    {/* 1. Material */}
-                    <div className="custom-dark-field">
-                      <label>{language === 'vi' ? "Chất liệu 3D" : '3D Material'}</label>
-                      <div className="dark-input-box">
-                        <select
-                          value={blobCursor.material}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, material: e.target.value }))
-                          }
-                        >
-                          <option value="chrome">{L("Chrome — kim loại phản chiếu", "Chrome — reflective metal")}</option>
-                          <option value="jelly">{L("Thạch — bóng trong", "Jelly — glossy")}</option>
-                          <option value="pearl">{L("Ngọc trai — ngũ sắc", "Pearl — iridescent")}</option>
-                          <option value="ink">{L("Mực — phẳng tối giản", "Ink — flat minimal")}</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* 2. Blob Color */}
-                    <div className="custom-dark-field">
-                      <label>{language === 'vi' ? "Màu giọt 3D" : 'Blob Color'}</label>
-                      <label className="dark-color-pill">
-                        <span className="color-dot-preview" style={{ background: blobCursor.color || '#3B82F6' }} />
-                        <input
-                          type="text"
-                          value={blobCursor.color || '#3B82F6'}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, color: e.target.value }))
-                          }
-                        />
-                        <input
-                          type="color"
-                          value={blobCursor.color || '#3B82F6'}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, color: e.target.value }))
-                          }
-                          className="hidden-native-color"
-                        />
-                        <span className="color-pencil-ico">✎</span>
-                      </label>
-                    </div>
-
-                    {/* 3. Blend Mode */}
-                    <div className="custom-dark-field">
-                      <label>{language === 'vi' ? "Hòa trộn" : 'Blend Mode'}</label>
-                      <div className="dark-input-box">
-                        <select
-                          value={blobCursor.blend}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, blend: e.target.value }))
-                          }
-                        >
-                          <option value="normal">{L("Bình thường", "Normal")}</option>
-                          <option value="difference">Difference</option>
-                          <option value="exclusion">Exclusion</option>
-                          <option value="screen">Screen</option>
-                          <option value="overlay">Overlay</option>
-                          <option value="multiply">Multiply</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Các công tắc nhanh cho BlobCursor */}
-                  <div className="cursor-switch-row">
-                      <div className="other-toggle-item">
-                        <label>{language === 'vi' ? "Bắn giọt khi Click" : 'Click Splash Drops'}</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={blobCursor.splash}
-                          className={`guns-switch ${blobCursor.splash ? 'on' : ''}`}
-                          onClick={() =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, splash: !prev.splash }))
-                          }
-                        >
-                          <span className="switch-knob" />
-                        </button>
-                      </div>
-
-                      <div className="other-toggle-item">
-                        <label>{language === 'vi' ? "Đổ bóng 3D" : '3D Drop Shadow'}</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={blobCursor.shadow}
-                          className={`guns-switch ${blobCursor.shadow ? 'on' : ''}`}
-                          onClick={() =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, shadow: !prev.shadow }))
-                          }
-                        >
-                          <span className="switch-knob" />
-                        </button>
-                      </div>
-
-                      <div className="other-toggle-item">
-                        <label>{language === 'vi' ? 'Ẩn chuột mặc định' : 'Hide System Cursor'}</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={blobCursor.hideCursor}
-                          className={`guns-switch ${blobCursor.hideCursor ? 'on' : ''}`}
-                          onClick={() =>
-                            setBlobCursor((prev) => ({ ...prev, hideCursor: !prev.hideCursor }))
-                          }
-                        >
-                          <span className="switch-knob" />
-                        </button>
-                      </div>
-                  </div>
-
-                  {/* 6 Thanh trượt tinh chỉnh — thu gọn, bấm mới mở */}
-                  <button
-                    type="button"
-                    className={`cursor-tuning-toggle ${showCursorTuning ? 'open' : ''}`}
-                    aria-expanded={showCursorTuning}
-                    onClick={() => setShowCursorTuning((v) => !v)}
-                  >
-                    <span>{language === 'vi' ? 'Tinh chỉnh nâng cao' : 'Advanced tuning'}</span>
-                    <span className="cursor-tuning-summary">
-                      Size {blobCursor.size}px · Trail {blobCursor.trail} · Goo {blobCursor.goo}
-                    </span>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                  {showCursorTuning && (
-                  <div className="splash-sliders-grid">
-                    {/* 1. Size */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Kích thước giọt" : 'Blob Size'}: <strong>{blobCursor.size}px</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="30"
-                          max="260"
-                          step="5"
-                          value={blobCursor.size}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, size: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${((blobCursor.size - 30) / 230) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 2. Trail */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ dài đuôi" : 'Trail Segments'}: <strong>{blobCursor.trail}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="16"
-                          step="1"
-                          value={blobCursor.trail}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, trail: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${(blobCursor.trail / 16) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 3. Goo */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ kết dính" : 'Gooey Blend'}: <strong>{blobCursor.goo}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.05"
-                          value={blobCursor.goo}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, goo: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${blobCursor.goo * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 4. Stretch */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ kéo giãn" : 'Stretch'}: <strong>{blobCursor.stretch}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.05"
-                          value={blobCursor.stretch}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, stretch: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${blobCursor.stretch * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 5. Wobble */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ nảy thạch" : 'Wobble'}: <strong>{blobCursor.wobble}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.05"
-                          value={blobCursor.wobble}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, wobble: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${blobCursor.wobble * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 6. Shine */}
-                    <div className="custom-dark-field">
-                      <label>
-                        {language === 'vi' ? "Độ bóng bề mặt" : 'Surface Shine'}: <strong>{blobCursor.shine}</strong>
-                      </label>
-                      <div className="guns-slider-wrap">
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.05"
-                          value={blobCursor.shine}
-                          onChange={(e) =>
-                            setBlobCursor((prev) => ({ ...prev, enabled: true, shine: Number(e.target.value) }))
-                          }
-                          className="guns-range-slider"
-                          style={{ '--val': `${blobCursor.shine * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  )}
-                </div>
-                )}
-                </div>
-
-                {/* Bảng chọn hiệu ứng (bên phải) — thêm effect mới ở src/constants/cursorEffects.js */}
-                <aside className="cursor-fx-picker" aria-label={L('Chọn hiệu ứng chuột', 'Pick cursor effect')}>
-                  <div className="cursor-fx-picker-title">{L('Chọn hiệu ứng', 'Effects')}</div>
-                  <div className="cursor-fx-list">
-                    <button
-                      type="button"
-                      className={`cursor-fx-item ${!splashCursor.enabled && !blobCursor.enabled && !cursorFx.id ? 'selected' : ''}`}
-                      onClick={() => {
-                        setCursorFx((prev) => ({ ...prev, id: '' }));
-                        setSplashCursor((prev) => ({ ...prev, enabled: false }));
-                        setBlobCursor((prev) => ({ ...prev, enabled: false }));
-                      }}
-                    >
-                      <span className="cursor-fx-name">{L('Tắt', 'None')}</span>
-                      <span className="cursor-fx-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
-                    </button>
-                    {CURSOR_EFFECTS.map((fx) => {
-                      const on = fx.id === 'splash' ? splashCursor.enabled : fx.id === 'blob' ? blobCursor.enabled : cursorFx.id === fx.id;
-                      return (
-                        <button
-                          key={fx.id}
-                          type="button"
-                          className={`cursor-fx-item ${cursorTab === fx.id ? 'selected' : ''}`}
-                          onClick={() => {
-                            setCursorTab(fx.id);
-                            if (CURSOR_FX_IDS.includes(fx.id)) setCursorFx((prev) => ({ ...prev, id: fx.id }));
-                          }}
-                        >
-                          <span className="cursor-fx-name">{fx.name}{on && <span className="tab-on-dot" />}</span>
-                          <span className="cursor-fx-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </aside>
-                </div>
-              </section>
-
-              {/* ================= GAME ĐANG CHƠI (Bố cục Basic, tùy chọn) ================= */}
-              {formData.layout !== 'web' && formData.layout !== 'lanyard' && (
-                <section className="guns-section">
-                  <div className="splash-section-head">
-                    <h2 className="guns-section-title">
-                      {L('Game đang chơi', 'Now playing')}
-                      <span className="new-pill-badge" style={{ marginLeft: 8 }}>{L('TÙY CHỌN', 'OPTIONAL')}</span>
-                    </h2>
-                  </div>
-                  <div className="guns-panel web-extra-panel">
-                    <label className="web-extra-toggle">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(formData.gameEnabled)}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, gameEnabled: e.target.checked }))}
-                      />
-                      <span>{L('Hiện game đang chơi dưới Avatar', 'Show the game you are playing under the avatar')}</span>
-                    </label>
-
-                    {formData.gameEnabled && (
-                      <div className="web-intro-fields-col">
-                        <div className="custom-dark-field">
-                          <label>{L('Chọn game', 'Game')}</label>
-                          <div className="game-picker-grid">
-                            {GAME_PRESETS.map((g) => (
-                              <button
-                                type="button"
-                                key={g.id}
-                                className={`game-picker-item${formData.gameKey === g.id ? ' active' : ''}`}
-                                onClick={() => setFormData((prev) => ({ ...prev, gameKey: g.id }))}
-                              >
-                                {g.slug ? (
-                                  <img src={`https://cdn.simpleicons.org/${g.slug}/ffffff`} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                                ) : (
-                                  <i>{g.short}</i>
-                                )}
-                                <span>{g.name}</span>
-                              </button>
+                        <div className="video-fx-right">
+                          <label className="bg-modal-label">{L('Hiệu ứng', 'Effects')}</label>
+                          <div className="video-fx-grid" aria-disabled="true">
+                            {[0, 1, 2, 3, 4, 5].map((i) => (
+                              <span className="video-fx-chip" key={i} />
                             ))}
+                          </div>
+                          <p className="bg-modal-note video-fx-note">
+                            {L('Các hiệu ứng video sẽ được cập nhật sớm.', 'Video effects will be added soon.')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Khung Hiệu ứng chuột */}
+                  {/* ================= SECTION 3.5: CURSOR EFFECT CUSTOMIZATION (SPLASH CURSOR & BLOB CURSOR) ================= */}
+                  <section className="guns-section premium-frame">
+                    <div className="splash-section-head">
+                      <h2 className="guns-section-title">
+                        {language === 'vi' ? "Hiệu ứng Chuột" : 'Cursor Effects (Splash & Blob Cursor)'}
+                        <DiamondIcon className="pro-diamond" size={16} style={{ marginLeft: 8 }} />
+                      </h2>
+
+                    </div>
+
+                    <div className="cursor-fx-layout">
+                      <div className="cursor-fx-main">
+                        {CURSOR_FX_IDS.includes(cursorTab) ? (
+                          <div className="guns-panel">
+                            <div className="cursor-panel-topbar">
+                              <span className="cursor-panel-subtitle">
+                                {cursorTab === 'bubble' && L('Bong bóng bay lên theo chuột', 'Bubbles float up from the cursor')}
+                                {cursorTab === 'rainbow' && L('Vệt cầu vồng đuổi theo chuột', 'Rainbow trail following the cursor')}
+                                {cursorTab === 'trail3d' && L('Chuỗi con trỏ nối đuôi nhau', 'A chain of cursors trailing behind')}
+                                {cursorTab === 'canvas' && L('Dây sáng nhiều màu uốn lượn theo chuột', 'Glowing multicolor ribbons following the cursor')}
+                              </span>
+                              <div className="splash-master-toggle">
+                                <span>{cursorFx.id === cursorTab ? L('Đang bật', 'Enabled') : L('Đang tắt', 'Disabled')}</span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={cursorFx.id === cursorTab}
+                                  className={`guns-switch ${cursorFx.id === cursorTab ? 'on' : ''}`}
+                                  onClick={() => setCursorFx((prev) => ({ ...prev, id: prev.id === cursorTab ? '' : cursorTab }))}
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {(cursorTab === 'rainbow' || cursorTab === 'trail3d') && (
+                              <div className="splash-sliders-grid">
+                                {(cursorTab === 'rainbow'
+                                  ? [
+                                    ['length', L('Độ dài vệt', 'Trail length'), 5, 40, 1],
+                                    ['size', L('Độ dày', 'Thickness'), 1, 8, 0.5],
+                                    ['trailSpeed', L('Độ đuổi theo', 'Follow speed'), 0.1, 0.9, 0.05]
+                                  ]
+                                  : [
+                                    ['particles', L('Số lượng', 'Count'), 5, 30, 1],
+                                    ['rate', L('Độ đuổi theo', 'Follow speed'), 0.1, 0.9, 0.05]
+                                  ]
+                                ).map(([key, label, min, max, step]) => (
+                                  <div className="custom-dark-field" key={key}>
+                                    <label>{label}: <strong>{cursorFx[key]}</strong></label>
+                                    <div className="guns-slider-wrap">
+                                      <input
+                                        type="range" min={min} max={max} step={step}
+                                        value={cursorFx[key]}
+                                        onChange={(e) => setCursorFx((prev) => ({ ...prev, id: cursorTab, [key]: Number(e.target.value) }))}
+                                        className="guns-range-slider"
+                                        style={{ '--val': `${((cursorFx[key] - min) / (max - min)) * 100}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : cursorTab === 'splash' ? (
+                          <div className="guns-panel">
+                            <div className="cursor-panel-topbar">
+                              <span className="cursor-panel-subtitle">
+                                {language === 'vi'
+                                  ? "Hiệu ứng sóng nước chuyển màu theo chuột"
+                                  : 'Fluid WebGL2 color wave trail (@react-bits/SplashCursor-JS-CSS)'}
+                              </span>
+                              <div className="splash-master-toggle">
+                                <span>
+                                  {splashCursor.enabled
+                                    ? (language === 'vi' ? 'Đang bật Splash' : 'Splash Enabled')
+                                    : (language === 'vi' ? 'Đang tắt' : 'Disabled')}
+                                </span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={splashCursor.enabled}
+                                  className={`guns-switch ${splashCursor.enabled ? 'on' : ''}`}
+                                  onClick={() => setSplashCursor((prev) => ({ ...prev, enabled: !prev.enabled }))}
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Tùy chọn Rainbow / Click Splash */}
+                            <div className="splash-top-controls">
+                              <div className="splash-quick-switches">
+                                <div className="other-toggle-item">
+                                  <label>{language === 'vi' ? "Chế độ Cầu vồng" : 'Rainbow Spectrum'}</label>
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={splashCursor.rainbow}
+                                    className={`guns-switch ${splashCursor.rainbow ? 'on' : ''}`}
+                                    onClick={() =>
+                                      setSplashCursor((prev) => ({ ...prev, enabled: true, rainbow: !prev.rainbow }))
+                                    }
+                                  >
+                                    <span className="switch-knob" />
+                                  </button>
+                                </div>
+
+                                <div className="other-toggle-item">
+                                  <label>{language === 'vi' ? "Bung sóng khi Click" : 'Click Splash Burst'}</label>
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={splashCursor.clickSplash}
+                                    className={`guns-switch ${splashCursor.clickSplash ? 'on' : ''}`}
+                                    onClick={() =>
+                                      setSplashCursor((prev) => ({ ...prev, clickSplash: !prev.clickSplash }))
+                                    }
+                                  >
+                                    <span className="switch-knob" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 3 Ô chọn màu chuột tùy chỉnh (hiển thị rõ để người dùng tự phối 3 màu) */}
+                            <div className="splash-colors-grid">
+                              {[0, 1, 2].map((idx) => {
+                                const cVal = (splashCursor.colors && splashCursor.colors[idx]) || '#f65c5c';
+                                return (
+                                  <div className="custom-dark-field" key={idx}>
+                                    <label>
+                                      {language === 'vi' ? `Màu hiệu ứng chuột #${idx + 1}` : `Splash Color #${idx + 1}`}
+                                    </label>
+                                    <label className={`dark-color-pill ${splashCursor.rainbow ? 'is-dimmed' : ''}`}>
+                                      <span className="color-dot-preview" style={{ background: cVal }} />
+                                      <input
+                                        type="text"
+                                        value={cVal}
+                                        onChange={(e) => {
+                                          const nextColors = [...(splashCursor.colors || ['#f65c5c', '#dc2626', '#a21caf'])];
+                                          nextColors[idx] = e.target.value;
+                                          setSplashCursor((prev) => ({
+                                            ...prev,
+                                            enabled: true,
+                                            rainbow: false,
+                                            colors: nextColors
+                                          }));
+                                        }}
+                                      />
+                                      <input
+                                        type="color"
+                                        value={cVal}
+                                        onChange={(e) => {
+                                          const nextColors = [...(splashCursor.colors || ['#f65c5c', '#dc2626', '#a21caf'])];
+                                          nextColors[idx] = e.target.value;
+                                          setSplashCursor((prev) => ({
+                                            ...prev,
+                                            enabled: true,
+                                            rainbow: false,
+                                            colors: nextColors
+                                          }));
+                                        }}
+                                        className="hidden-native-color"
+                                      />
+                                      <span className="color-pencil-ico">✎</span>
+                                    </label>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* 6 Thanh trượt tinh chỉnh — thu gọn, bấm mới mở */}
                             <button
                               type="button"
-                              className={`game-picker-item${formData.gameKey === 'custom' ? ' active' : ''}`}
-                              onClick={() => setFormData((prev) => ({ ...prev, gameKey: 'custom' }))}
+                              className={`cursor-tuning-toggle ${showCursorTuning ? 'open' : ''}`}
+                              aria-expanded={showCursorTuning}
+                              onClick={() => setShowCursorTuning((v) => !v)}
                             >
-                              <i>+</i>
-                              <span>{L('Game khác', 'Other game')}</span>
+                              <span>{language === 'vi' ? 'Tinh chỉnh nâng cao' : 'Advanced tuning'}</span>
+                              <span className="cursor-tuning-summary">
+                                Size {splashCursor.size} · Swirl {splashCursor.swirl} · Force {splashCursor.force}
+                              </span>
+                              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
                             </button>
-                          </div>
-                        </div>
+                            {showCursorTuning && (
+                              <div className="splash-sliders-grid">
+                                {/* 1. Size */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Kích thước vệt" : 'Splash Size'}: <strong>{splashCursor.size}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0.2"
+                                      max="2.5"
+                                      step="0.1"
+                                      value={splashCursor.size}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, size: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${((splashCursor.size - 0.2) / 2.3) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
 
-                        {formData.gameKey === 'custom' && (
-                          <>
+                                {/* 2. Swirl */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ xoáy" : 'Vortex Swirl'}: <strong>{splashCursor.swirl}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="10"
+                                      step="0.5"
+                                      value={splashCursor.swirl}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, swirl: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${(splashCursor.swirl / 10) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 3. Force */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Lực đẩy" : 'Push Force'}: <strong>{splashCursor.force}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0.2"
+                                      max="3"
+                                      step="0.1"
+                                      value={splashCursor.force}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, force: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${((splashCursor.force - 0.2) / 2.8) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 4. Trail */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ lưu vệt" : 'Trail Length'}: <strong>{splashCursor.trail}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0.2"
+                                      max="3"
+                                      step="0.1"
+                                      value={splashCursor.trail}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, trail: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${((splashCursor.trail - 0.2) / 2.8) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 5. Intensity */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Cường độ màu" : 'Color Intensity'}: <strong>{splashCursor.intensity}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0.2"
+                                      max="2.5"
+                                      step="0.1"
+                                      value={splashCursor.intensity}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, intensity: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${((splashCursor.intensity - 0.2) / 2.3) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 6. Glow */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Phát sáng" : 'Bloom Glow'}: <strong>{splashCursor.glow}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="1"
+                                      step="0.05"
+                                      value={splashCursor.glow}
+                                      onChange={(e) =>
+                                        setSplashCursor((prev) => ({ ...prev, enabled: true, glow: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${splashCursor.glow * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="guns-panel">
+                            <div className="cursor-panel-topbar">
+                              <span className="cursor-panel-subtitle">
+                                {language === 'vi'
+                                  ? "Hiệu ứng giọt chất lỏng 3D Three.js"
+                                  : '3D Metaball Liquid Blob Cursor (@react-bits/BlobCursor-JS-CSS)'}
+                              </span>
+                              <div className="splash-master-toggle">
+                                <span>
+                                  {blobCursor.enabled
+                                    ? (language === 'vi' ? 'Đang bật Blob 3D' : 'Blob 3D Enabled')
+                                    : (language === 'vi' ? 'Đang tắt' : 'Disabled')}
+                                </span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={blobCursor.enabled}
+                                  className={`guns-switch ${blobCursor.enabled ? 'on' : ''}`}
+                                  onClick={() => setBlobCursor((prev) => ({ ...prev, enabled: !prev.enabled }))}
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Hàng 1: Chất liệu (Material), Màu sắc (Color), Hòa trộn (Blend Mode) */}
+                            <div className="splash-colors-grid">
+                              {/* 1. Material */}
+                              <div className="custom-dark-field">
+                                <label>{language === 'vi' ? "Chất liệu 3D" : '3D Material'}</label>
+                                <div className="dark-input-box">
+                                  <select
+                                    value={blobCursor.material}
+                                    onChange={(e) =>
+                                      setBlobCursor((prev) => ({ ...prev, enabled: true, material: e.target.value }))
+                                    }
+                                  >
+                                    <option value="chrome">{L("Chrome — kim loại phản chiếu", "Chrome — reflective metal")}</option>
+                                    <option value="jelly">{L("Thạch — bóng trong", "Jelly — glossy")}</option>
+                                    <option value="pearl">{L("Ngọc trai — ngũ sắc", "Pearl — iridescent")}</option>
+                                    <option value="ink">{L("Mực — phẳng tối giản", "Ink — flat minimal")}</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              {/* 2. Blob Color */}
+                              <div className="custom-dark-field">
+                                <label>{language === 'vi' ? "Màu giọt 3D" : 'Blob Color'}</label>
+                                <label className="dark-color-pill">
+                                  <span className="color-dot-preview" style={{ background: blobCursor.color || '#3B82F6' }} />
+                                  <input
+                                    type="text"
+                                    value={blobCursor.color || '#3B82F6'}
+                                    onChange={(e) =>
+                                      setBlobCursor((prev) => ({ ...prev, enabled: true, color: e.target.value }))
+                                    }
+                                  />
+                                  <input
+                                    type="color"
+                                    value={blobCursor.color || '#3B82F6'}
+                                    onChange={(e) =>
+                                      setBlobCursor((prev) => ({ ...prev, enabled: true, color: e.target.value }))
+                                    }
+                                    className="hidden-native-color"
+                                  />
+                                  <span className="color-pencil-ico">✎</span>
+                                </label>
+                              </div>
+
+                              {/* 3. Blend Mode */}
+                              <div className="custom-dark-field">
+                                <label>{language === 'vi' ? "Hòa trộn" : 'Blend Mode'}</label>
+                                <div className="dark-input-box">
+                                  <select
+                                    value={blobCursor.blend}
+                                    onChange={(e) =>
+                                      setBlobCursor((prev) => ({ ...prev, enabled: true, blend: e.target.value }))
+                                    }
+                                  >
+                                    <option value="normal">{L("Bình thường", "Normal")}</option>
+                                    <option value="difference">Difference</option>
+                                    <option value="exclusion">Exclusion</option>
+                                    <option value="screen">Screen</option>
+                                    <option value="overlay">Overlay</option>
+                                    <option value="multiply">Multiply</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Các công tắc nhanh cho BlobCursor */}
+                            <div className="cursor-switch-row">
+                              <div className="other-toggle-item">
+                                <label>{language === 'vi' ? "Bắn giọt khi Click" : 'Click Splash Drops'}</label>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={blobCursor.splash}
+                                  className={`guns-switch ${blobCursor.splash ? 'on' : ''}`}
+                                  onClick={() =>
+                                    setBlobCursor((prev) => ({ ...prev, enabled: true, splash: !prev.splash }))
+                                  }
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+
+                              <div className="other-toggle-item">
+                                <label>{language === 'vi' ? "Đổ bóng 3D" : '3D Drop Shadow'}</label>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={blobCursor.shadow}
+                                  className={`guns-switch ${blobCursor.shadow ? 'on' : ''}`}
+                                  onClick={() =>
+                                    setBlobCursor((prev) => ({ ...prev, enabled: true, shadow: !prev.shadow }))
+                                  }
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+
+                              <div className="other-toggle-item">
+                                <label>{language === 'vi' ? 'Ẩn chuột mặc định' : 'Hide System Cursor'}</label>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={blobCursor.hideCursor}
+                                  className={`guns-switch ${blobCursor.hideCursor ? 'on' : ''}`}
+                                  onClick={() =>
+                                    setBlobCursor((prev) => ({ ...prev, hideCursor: !prev.hideCursor }))
+                                  }
+                                >
+                                  <span className="switch-knob" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* 6 Thanh trượt tinh chỉnh — thu gọn, bấm mới mở */}
+                            <button
+                              type="button"
+                              className={`cursor-tuning-toggle ${showCursorTuning ? 'open' : ''}`}
+                              aria-expanded={showCursorTuning}
+                              onClick={() => setShowCursorTuning((v) => !v)}
+                            >
+                              <span>{language === 'vi' ? 'Tinh chỉnh nâng cao' : 'Advanced tuning'}</span>
+                              <span className="cursor-tuning-summary">
+                                Size {blobCursor.size}px · Trail {blobCursor.trail} · Goo {blobCursor.goo}
+                              </span>
+                              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                            </button>
+                            {showCursorTuning && (
+                              <div className="splash-sliders-grid">
+                                {/* 1. Size */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Kích thước giọt" : 'Blob Size'}: <strong>{blobCursor.size}px</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="30"
+                                      max="260"
+                                      step="5"
+                                      value={blobCursor.size}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, size: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${((blobCursor.size - 30) / 230) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 2. Trail */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ dài đuôi" : 'Trail Segments'}: <strong>{blobCursor.trail}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="16"
+                                      step="1"
+                                      value={blobCursor.trail}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, trail: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${(blobCursor.trail / 16) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 3. Goo */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ kết dính" : 'Gooey Blend'}: <strong>{blobCursor.goo}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="1"
+                                      step="0.05"
+                                      value={blobCursor.goo}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, goo: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${blobCursor.goo * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 4. Stretch */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ kéo giãn" : 'Stretch'}: <strong>{blobCursor.stretch}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="1"
+                                      step="0.05"
+                                      value={blobCursor.stretch}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, stretch: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${blobCursor.stretch * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 5. Wobble */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ nảy thạch" : 'Wobble'}: <strong>{blobCursor.wobble}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="1"
+                                      step="0.05"
+                                      value={blobCursor.wobble}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, wobble: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${blobCursor.wobble * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 6. Shine */}
+                                <div className="custom-dark-field">
+                                  <label>
+                                    {language === 'vi' ? "Độ bóng bề mặt" : 'Surface Shine'}: <strong>{blobCursor.shine}</strong>
+                                  </label>
+                                  <div className="guns-slider-wrap">
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="1"
+                                      step="0.05"
+                                      value={blobCursor.shine}
+                                      onChange={(e) =>
+                                        setBlobCursor((prev) => ({ ...prev, enabled: true, shine: Number(e.target.value) }))
+                                      }
+                                      className="guns-range-slider"
+                                      style={{ '--val': `${blobCursor.shine * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bảng chọn hiệu ứng (bên phải) — thêm effect mới ở src/constants/cursorEffects.js */}
+                      <aside className="cursor-fx-picker" aria-label={L('Chọn hiệu ứng chuột', 'Pick cursor effect')}>
+                        <div className="cursor-fx-picker-title">{L('Chọn hiệu ứng', 'Effects')}</div>
+                        <div className="cursor-fx-list">
+                          <button
+                            type="button"
+                            className={`cursor-fx-item ${!splashCursor.enabled && !blobCursor.enabled && !cursorFx.id ? 'selected' : ''}`}
+                            onClick={() => {
+                              setCursorFx((prev) => ({ ...prev, id: '' }));
+                              setSplashCursor((prev) => ({ ...prev, enabled: false }));
+                              setBlobCursor((prev) => ({ ...prev, enabled: false }));
+                            }}
+                          >
+                            <span className="cursor-fx-name">{L('Tắt', 'None')}</span>
+                            <span className="cursor-fx-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
+                          </button>
+                          {CURSOR_EFFECTS.map((fx) => {
+                            const on = fx.id === 'splash' ? splashCursor.enabled : fx.id === 'blob' ? blobCursor.enabled : cursorFx.id === fx.id;
+                            return (
+                              <button
+                                key={fx.id}
+                                type="button"
+                                className={`cursor-fx-item ${cursorTab === fx.id ? 'selected' : ''}`}
+                                onClick={() => {
+                                  setCursorTab(fx.id);
+                                  if (CURSOR_FX_IDS.includes(fx.id)) setCursorFx((prev) => ({ ...prev, id: fx.id }));
+                                }}
+                              >
+                                <span className="cursor-fx-name">{fx.name}{on && <span className="tab-on-dot" />}</span>
+                                <span className="cursor-fx-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </aside>
+                    </div>
+                  </section>
+
+                  {/* ================= GAME ĐANG CHƠI (Bố cục Basic, tùy chọn) ================= */}
+                  {formData.layout !== 'web' && formData.layout !== 'lanyard' && (
+                    <section className="guns-section">
+                      <div className="splash-section-head">
+                        <h2 className="guns-section-title">
+                          {L('Game đang chơi', 'Now playing')}
+                          <span className="new-pill-badge" style={{ marginLeft: 8 }}>{L('TÙY CHỌN', 'OPTIONAL')}</span>
+                        </h2>
+                      </div>
+                      <div className="guns-panel web-extra-panel">
+                        <label className="web-extra-toggle">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(formData.gameEnabled)}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, gameEnabled: e.target.checked }))}
+                          />
+                          <span>{L('Hiện game đang chơi dưới Avatar', 'Show the game you are playing under the avatar')}</span>
+                        </label>
+
+                        {formData.gameEnabled && (
+                          <div className="web-intro-fields-col">
                             <div className="custom-dark-field">
-                              <label>{L('Tên game', 'Game name')}</label>
+                              <label>{L('Chọn game', 'Game')}</label>
+                              <div className="game-picker-grid">
+                                {GAME_PRESETS.map((g) => (
+                                  <button
+                                    type="button"
+                                    key={g.id}
+                                    className={`game-picker-item${formData.gameKey === g.id ? ' active' : ''}`}
+                                    onClick={() => setFormData((prev) => ({ ...prev, gameKey: g.id }))}
+                                  >
+                                    {g.slug ? (
+                                      <img src={`https://cdn.simpleicons.org/${g.slug}/ffffff`} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                    ) : (
+                                      <i>{g.short}</i>
+                                    )}
+                                    <span>{g.name}</span>
+                                  </button>
+                                ))}
+                                <button
+                                  type="button"
+                                  className={`game-picker-item${formData.gameKey === 'custom' ? ' active' : ''}`}
+                                  onClick={() => setFormData((prev) => ({ ...prev, gameKey: 'custom' }))}
+                                >
+                                  <i>+</i>
+                                  <span>{L('Game khác', 'Other game')}</span>
+                                </button>
+                              </div>
+                            </div>
+
+                            {formData.gameKey === 'custom' && (
+                              <>
+                                <div className="custom-dark-field">
+                                  <label>{L('Tên game', 'Game name')}</label>
+                                  <div className="dark-input-box">
+                                    <input
+                                      type="text"
+                                      maxLength={40}
+                                      value={formData.gameName}
+                                      onChange={(e) => setFormData((prev) => ({ ...prev, gameName: e.target.value }))}
+                                      placeholder="Lethal Ape"
+                                    />
+                                  </div>
+                                </div>
+                                <div className="custom-dark-field">
+                                  <label>{L('Link logo game (https://...)', 'Game logo URL (https://...)')}</label>
+                                  <div className="dark-input-box">
+                                    <input
+                                      type="url"
+                                      maxLength={500}
+                                      value={formData.gameLogo}
+                                      onChange={(e) => setFormData((prev) => ({ ...prev, gameLogo: e.target.value }))}
+                                      placeholder="https://..."
+                                    />
+                                  </div>
+                                </div>
+                              </>
+                            )}
+
+                            <div className="custom-dark-field">
+                              <label>{L('Dòng phụ (tùy chọn)', 'Extra line (optional)')}</label>
                               <div className="dark-input-box">
                                 <input
                                   type="text"
-                                  maxLength={40}
-                                  value={formData.gameName}
-                                  onChange={(e) => setFormData((prev) => ({ ...prev, gameName: e.target.value }))}
-                                  placeholder="Lethal Ape"
+                                  maxLength={60}
+                                  value={formData.gameDetail}
+                                  onChange={(e) => setFormData((prev) => ({ ...prev, gameDetail: e.target.value }))}
+                                  placeholder={L('Rank Vàng • Đang leo rank', 'Gold rank • Climbing')}
                                 />
                               </div>
                             </div>
+                            {!formData.gameKey && (
+                              <small className="web-extra-count">{L('Hãy chọn một game để thẻ hiển thị.', 'Pick a game for the card to appear.')}</small>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* ================= SECTION 5: BỐ CỤC WEB — POSTER ĐỨNG & CHỮ GIỚI THIỆU ================= */}
+                  {formData.layout === 'web' && (
+                    <section className="guns-section">
+                      <div className="splash-section-head">
+                        <h2 className="guns-section-title">
+                          {language === 'vi' ? 'Bố cục WEB — Poster Đứng & Giới thiệu' : 'WEB Layout — Vertical Poster & Intro'}
+                          <span className="new-pill-badge" style={{ marginLeft: 8 }}>WEB</span>
+                        </h2>
+                        <button
+                          type="button"
+                          className={`splash-preset-btn ${formData.layout === 'web' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('web')}
+                        >
+                          <span>{formData.layout === 'web'
+                            ? L('✓ Đang dùng Bố cục WEB', '✓ Using WEB layout')
+                            : L('Chọn Bố cục WEB', 'Use WEB layout')}</span>
+                        </button>
+                      </div>
+
+                      <div className="guns-panel">
+                        <div className="web-layout-editor-grid">
+                          {/* Cột trái: Upload Poster đứng */}
+                          <div className="asset-col web-poster-upload-col">
+                            <div className="asset-col-head">
+                              <span className="asset-label">
+                                {language === 'vi' ? 'Poster đứng (Bên trái khi cuộn xuống)' : 'Vertical Poster (Left)'}
+                              </span>
+                              {formData.webPosterImage && (
+                                <button
+                                  type="button"
+                                  className="asset-clear-x"
+                                  onClick={() => handleRemoveImage('webPosterImage')}
+                                >
+                                  ✕
+                                </button>
+                              )}
+                            </div>
+                            <div className="asset-drop-box web-poster-drop">
+                              {uploadingPoster && (
+                                <div className="uploading-overlay"><div className="spinner" /></div>
+                              )}
+                              {formData.webPosterImage ? (
+                                <img src={formData.webPosterImage} alt="Poster" className="asset-filled-img" />
+                              ) : (
+                                <>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => handleImageChange(e, 'webPosterImage')}
+                                    disabled={uploadingPoster}
+                                    className="asset-file-input"
+                                  />
+                                  <svg className="asset-svg-ico asset-svg-2d" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="4" y="3" width="16" height="18" rx="2.2" />
+                                    <circle cx="9.5" cy="9" r="1.5" />
+                                    <path d="M20 15.5l-4.5-4.5-6.5 6.5" />
+                                  </svg>
+                                  <span className="asset-hint">
+                                    {language === 'vi' ? 'Tải lên Poster đứng (Tỉ lệ 2:3)' : 'Upload Vertical Poster'}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Cột phải: Tiêu đề & Nội dung chữ giới thiệu bên phải poster */}
+                          <div className="web-intro-fields-col">
                             <div className="custom-dark-field">
-                              <label>{L('Link logo game (https://...)', 'Game logo URL (https://...)')}</label>
+                              <label>{language === 'vi' ? 'Tiêu đề giới thiệu (Bên phải Poster)' : 'Introduction Heading'}</label>
                               <div className="dark-input-box">
                                 <input
-                                  type="url"
-                                  maxLength={500}
-                                  value={formData.gameLogo}
-                                  onChange={(e) => setFormData((prev) => ({ ...prev, gameLogo: e.target.value }))}
-                                  placeholder="https://..."
+                                  type="text"
+                                  name="webIntroTitle"
+                                  value={formData.webIntroTitle}
+                                  onChange={handleChange}
+                                  placeholder={
+                                    language === 'vi'
+                                      ? `Về ${formData.displayName || formData.username || 'tôi'} / About Me`
+                                      : 'About Me / My Story'
+                                  }
                                 />
                               </div>
                             </div>
-                          </>
-                        )}
 
-                        <div className="custom-dark-field">
-                          <label>{L('Dòng phụ (tùy chọn)', 'Extra line (optional)')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              maxLength={60}
-                              value={formData.gameDetail}
-                              onChange={(e) => setFormData((prev) => ({ ...prev, gameDetail: e.target.value }))}
-                              placeholder={L('Rank Vàng • Đang leo rank', 'Gold rank • Climbing')}
-                            />
-                          </div>
-                        </div>
-                        {!formData.gameKey && (
-                          <small className="web-extra-count">{L('Hãy chọn một game để thẻ hiển thị.', 'Pick a game for the card to appear.')}</small>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              )}
-
-              {/* ================= SECTION 5: BỐ CỤC WEB — POSTER ĐỨNG & CHỮ GIỚI THIỆU ================= */}
-              {formData.layout === 'web' && (
-                <section className="guns-section">
-                  <div className="splash-section-head">
-                    <h2 className="guns-section-title">
-                      {language === 'vi' ? 'Bố cục WEB — Poster Đứng & Giới thiệu' : 'WEB Layout — Vertical Poster & Intro'}
-                      <span className="new-pill-badge" style={{ marginLeft: 8 }}>WEB</span>
-                    </h2>
-                    <button
-                      type="button"
-                      className={`splash-preset-btn ${formData.layout === 'web' ? 'active' : ''}`}
-                      onClick={() => handleLayoutSwitch('web')}
-                    >
-                      <span>{formData.layout === 'web'
-                        ? L('✓ Đang dùng Bố cục WEB', '✓ Using WEB layout')
-                        : L('Chọn Bố cục WEB', 'Use WEB layout')}</span>
-                    </button>
-                  </div>
-
-                  <div className="guns-panel">
-                    <div className="web-layout-editor-grid">
-                      {/* Cột trái: Upload Poster đứng */}
-                      <div className="asset-col web-poster-upload-col">
-                        <div className="asset-col-head">
-                          <span className="asset-label">
-                            {language === 'vi' ? 'Poster đứng (Bên trái khi cuộn xuống)' : 'Vertical Poster (Left)'}
-                          </span>
-                          {formData.webPosterImage && (
-                            <button
-                              type="button"
-                              className="asset-clear-x"
-                              onClick={() => handleRemoveImage('webPosterImage')}
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                        <div className="asset-drop-box web-poster-drop">
-                          {uploadingPoster && (
-                            <div className="uploading-overlay"><div className="spinner" /></div>
-                          )}
-                          {formData.webPosterImage ? (
-                            <img src={formData.webPosterImage} alt="Poster" className="asset-filled-img" />
-                          ) : (
-                            <>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => handleImageChange(e, 'webPosterImage')}
-                                disabled={uploadingPoster}
-                                className="asset-file-input"
-                              />
-                              <svg className="asset-svg-ico asset-svg-2d" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                                <rect x="4" y="3" width="16" height="18" rx="2.2" />
-                                <circle cx="9.5" cy="9" r="1.5" />
-                                <path d="M20 15.5l-4.5-4.5-6.5 6.5" />
-                              </svg>
-                              <span className="asset-hint">
-                                {language === 'vi' ? 'Tải lên Poster đứng (Tỉ lệ 2:3)' : 'Upload Vertical Poster'}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Cột phải: Tiêu đề & Nội dung chữ giới thiệu bên phải poster */}
-                      <div className="web-intro-fields-col">
-                        <div className="custom-dark-field">
-                          <label>{language === 'vi' ? 'Tiêu đề giới thiệu (Bên phải Poster)' : 'Introduction Heading'}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              name="webIntroTitle"
-                              value={formData.webIntroTitle}
-                              onChange={handleChange}
-                              placeholder={
-                                language === 'vi'
-                                  ? `Về ${formData.displayName || formData.username || 'tôi'} / About Me`
-                                  : 'About Me / My Story'
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="custom-dark-field">
-                          <label>
-                            {language === 'vi'
-                              ? 'Nội dung chữ giới thiệu (Hiển thị bên phải Poster khi cuộn xuống)'
-                              : 'Introduction Text (Right side of Poster)'}
-                          </label>
-                          <textarea
-                            name="webIntroText"
-                            rows={5}
-                            className="web-intro-textarea"
-                            value={formData.webIntroText}
-                            onChange={handleChange}
-                            placeholder={
-                              language === 'vi'
-                                ? 'Viết lời giới thiệu chi tiết, dự án, kỹ năng hoặc câu chuyện của bạn tại đây...'
-                                : 'Write your detailed bio, projects, or introduction here...'
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <p className="web-layout-order-note">
-                      {L(
-                        'Thứ tự trang: Đầu trang → Giới thiệu (tùy chọn) → Shop → Poster & chữ giới thiệu ở cuối.',
-                        'Page order: Hero → About (optional) → Shop → Poster & intro text at the bottom.'
-                      )}
-                    </p>
-                  </div>
-
-                  {/* Trang Giới thiệu ở giữa (tùy chọn) */}
-                  <div className="guns-panel web-extra-panel">
-                    <label className="web-extra-toggle">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(formData.webAboutEnabled)}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, webAboutEnabled: e.target.checked }))}
-                      />
-                      <span>{L('Trang Giới thiệu ở giữa (tùy chọn)', 'About page in the middle (optional)')}</span>
-                    </label>
-                    {formData.webAboutEnabled && (
-                      <div className="web-intro-fields-col">
-                        <div className="web-about-mode-switch" role="tablist">
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={formData.webAboutMode !== 'advanced'}
-                            className={formData.webAboutMode !== 'advanced' ? 'active' : ''}
-                            onClick={() => setFormData((prev) => ({ ...prev, webAboutMode: 'simple' }))}
-                          >
-                            {L('Đơn giản', 'Simple')}
-                          </button>
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={formData.webAboutMode === 'advanced'}
-                            className={formData.webAboutMode === 'advanced' ? 'active' : ''}
-                            onClick={() => setFormData((prev) => ({ ...prev, webAboutMode: 'advanced' }))}
-                          >
-                            {L('Giới thiệu nâng cao', 'Advanced about')}
-                          </button>
-                        </div>
-
-                        <div className="custom-dark-field">
-                          <label>{L('Tiêu đề', 'Title')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              maxLength={80}
-                              value={formData.webAboutTitle}
-                              onChange={(e) => setFormData((prev) => ({ ...prev, webAboutTitle: e.target.value }))}
-                              placeholder={L('Về tôi', 'About Me')}
-                            />
-                          </div>
-                        </div>
-                        {formData.webAboutMode !== 'advanced' && (
-                          <div className="custom-dark-field">
-                            <label>{L('Dòng phụ (tùy chọn)', 'Subtitle (optional)')}</label>
-                            <div className="dark-input-box">
-                              <input
-                                type="text"
-                                maxLength={120}
-                                value={formData.webAboutSubtitle}
-                                onChange={(e) => setFormData((prev) => ({ ...prev, webAboutSubtitle: e.target.value }))}
-                                placeholder={L('Tôi làm game', 'I make games')}
+                            <div className="custom-dark-field">
+                              <label>
+                                {language === 'vi'
+                                  ? 'Nội dung chữ giới thiệu (Hiển thị bên phải Poster khi cuộn xuống)'
+                                  : 'Introduction Text (Right side of Poster)'}
+                              </label>
+                              <textarea
+                                name="webIntroText"
+                                rows={5}
+                                className="web-intro-textarea"
+                                value={formData.webIntroText}
+                                onChange={handleChange}
+                                placeholder={
+                                  language === 'vi'
+                                    ? 'Viết lời giới thiệu chi tiết, dự án, kỹ năng hoặc câu chuyện của bạn tại đây...'
+                                    : 'Write your detailed bio, projects, or introduction here...'
+                                }
                               />
                             </div>
                           </div>
-                        )}
-                        <div className="custom-dark-field">
-                          <label>{L('Nội dung (nhập nhiều chữ, xuống dòng được)', 'Content (long text, line breaks allowed)')}</label>
-                          <textarea
-                            rows={10}
-                            maxLength={5000}
-                            className="web-intro-textarea"
-                            value={formData.webAboutText}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, webAboutText: e.target.value }))}
-                            placeholder={L('Viết giới thiệu chi tiết về bạn, dự án, câu chuyện...', 'Write a detailed introduction about you, projects, your story...')}
-                          />
-                          <small className="web-extra-count">
-                            {(formData.webAboutText || '').length}/5000
-                            {formData.webAboutMode === 'advanced' && (
-                              <> · {L('Định dạng: **đậm**, *nghiêng*, [chữ](https://link)', 'Format: **bold**, *italic*, [text](https://link)')}</>
-                            )}
-                          </small>
                         </div>
+                        <p className="web-layout-order-note">
+                          {L(
+                            'Thứ tự trang: Đầu trang → Giới thiệu (tùy chọn) → Shop → Poster & chữ giới thiệu ở cuối.',
+                            'Page order: Hero → About (optional) → Shop → Poster & intro text at the bottom.'
+                          )}
+                        </p>
+                      </div>
 
-                        {formData.webAboutMode === 'advanced' && (
-                          <>
+                      {/* Trang Giới thiệu ở giữa (tùy chọn) */}
+                      <div className="guns-panel web-extra-panel">
+                        <label className="web-extra-toggle">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(formData.webAboutEnabled)}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, webAboutEnabled: e.target.checked }))}
+                          />
+                          <span>{L('Trang Giới thiệu ở giữa (tùy chọn)', 'About page in the middle (optional)')}</span>
+                        </label>
+                        {formData.webAboutEnabled && (
+                          <div className="web-intro-fields-col">
+                            <div className="web-about-mode-switch" role="tablist">
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={formData.webAboutMode !== 'advanced'}
+                                className={formData.webAboutMode !== 'advanced' ? 'active' : ''}
+                                onClick={() => setFormData((prev) => ({ ...prev, webAboutMode: 'simple' }))}
+                              >
+                                {L('Đơn giản', 'Simple')}
+                              </button>
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={formData.webAboutMode === 'advanced'}
+                                className={formData.webAboutMode === 'advanced' ? 'active' : ''}
+                                onClick={() => setFormData((prev) => ({ ...prev, webAboutMode: 'advanced' }))}
+                              >
+                                {L('Giới thiệu nâng cao', 'Advanced about')}
+                              </button>
+                            </div>
+
                             <div className="custom-dark-field">
-                              <label>{L('Dòng trạng thái ở thẻ hồ sơ', 'Status line on the profile card')}</label>
+                              <label>{L('Tiêu đề', 'Title')}</label>
                               <div className="dark-input-box">
                                 <input
                                   type="text"
                                   maxLength={80}
-                                  value={formData.webAboutStatus}
-                                  onChange={(e) => setFormData((prev) => ({ ...prev, webAboutStatus: e.target.value }))}
-                                  placeholder={L('Mặc định: @tên-đăng-nhập', 'Default: @username')}
+                                  value={formData.webAboutTitle}
+                                  onChange={(e) => setFormData((prev) => ({ ...prev, webAboutTitle: e.target.value }))}
+                                  placeholder={L('Về tôi', 'About Me')}
+                                />
+                              </div>
+                            </div>
+                            {formData.webAboutMode !== 'advanced' && (
+                              <div className="custom-dark-field">
+                                <label>{L('Dòng phụ (tùy chọn)', 'Subtitle (optional)')}</label>
+                                <div className="dark-input-box">
+                                  <input
+                                    type="text"
+                                    maxLength={120}
+                                    value={formData.webAboutSubtitle}
+                                    onChange={(e) => setFormData((prev) => ({ ...prev, webAboutSubtitle: e.target.value }))}
+                                    placeholder={L('Tôi làm game', 'I make games')}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="custom-dark-field">
+                              <label>{L('Nội dung (nhập nhiều chữ, xuống dòng được)', 'Content (long text, line breaks allowed)')}</label>
+                              <textarea
+                                rows={10}
+                                maxLength={5000}
+                                className="web-intro-textarea"
+                                value={formData.webAboutText}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, webAboutText: e.target.value }))}
+                                placeholder={L('Viết giới thiệu chi tiết về bạn, dự án, câu chuyện...', 'Write a detailed introduction about you, projects, your story...')}
+                              />
+                              <small className="web-extra-count">
+                                {(formData.webAboutText || '').length}/5000
+                                {formData.webAboutMode === 'advanced' && (
+                                  <> · {L('Định dạng: **đậm**, *nghiêng*, [chữ](https://link)', 'Format: **bold**, *italic*, [text](https://link)')}</>
+                                )}
+                              </small>
+                            </div>
+
+                            {formData.webAboutMode === 'advanced' && (
+                              <>
+                                <div className="custom-dark-field">
+                                  <label>{L('Dòng trạng thái ở thẻ hồ sơ', 'Status line on the profile card')}</label>
+                                  <div className="dark-input-box">
+                                    <input
+                                      type="text"
+                                      maxLength={80}
+                                      value={formData.webAboutStatus}
+                                      onChange={(e) => setFormData((prev) => ({ ...prev, webAboutStatus: e.target.value }))}
+                                      placeholder={L('Mặc định: @tên-đăng-nhập', 'Default: @username')}
+                                    />
+                                  </div>
+                                </div>
+
+                                <label className="web-extra-toggle">
+                                  <input
+                                    type="checkbox"
+                                    checked={formData.webAboutClock !== false}
+                                    onChange={(e) => setFormData((prev) => ({ ...prev, webAboutClock: e.target.checked }))}
+                                  />
+                                  <span>{L('Hiện thẻ đồng hồ múi giờ', 'Show the timezone clock card')}</span>
+                                </label>
+                                {formData.webAboutClock !== false && (
+                                  <div className="custom-dark-field">
+                                    <label>{L('Múi giờ của bạn', 'Your timezone')}</label>
+                                    <div className="dark-input-box">
+                                      <select
+                                        value={formData.webAboutTimezone}
+                                        onChange={(e) => setFormData((prev) => ({ ...prev, webAboutTimezone: e.target.value }))}
+                                      >
+                                        {ABOUT_TIMEZONES.map((z) => (
+                                          <option key={z} value={z}>{z}</option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="custom-dark-field">
+                                  <label>{L('Bạn là...', 'You are a...')}</label>
+                                  <div className="web-about-mode-switch">
+                                    {ABOUT_ROLES.map((r) => (
+                                      <button
+                                        type="button"
+                                        key={r.id || 'none'}
+                                        className={(formData.webAboutRole || '') === r.id ? 'active' : ''}
+                                        onClick={() => setFormData((prev) => ({ ...prev, webAboutRole: r.id }))}
+                                      >
+                                        {L(r.vi, r.en)}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {formData.webAboutRole && (
+                                  <div className="custom-dark-field">
+                                    <label>
+                                      {formData.webAboutRole === 'developer'
+                                        ? L('Ngôn ngữ / công nghệ (chọn tối đa 16)', 'Languages / tech (up to 16)')
+                                        : formData.webAboutRole === 'gamer'
+                                          ? L('Game bạn chơi (chọn tối đa 16)', 'Games you play (up to 16)')
+                                          : L('Nền tảng / công cụ (chọn tối đa 16)', 'Platforms / tools (up to 16)')}
+                                    </label>
+                                    <div className="game-picker-grid">
+                                      {(ABOUT_TAGS_BY_ROLE[formData.webAboutRole] || []).map((t) => {
+                                        const on = (formData.webAboutTags || []).includes(t.id);
+                                        return (
+                                          <button
+                                            type="button"
+                                            key={t.id}
+                                            className={`game-picker-item${on ? ' active' : ''}`}
+                                            onClick={() => setFormData((prev) => {
+                                              const cur = prev.webAboutTags || [];
+                                              if (cur.includes(t.id)) return { ...prev, webAboutTags: cur.filter((x) => x !== t.id) };
+                                              if (cur.length >= 16) return prev;
+                                              return { ...prev, webAboutTags: [...cur, t.id] };
+                                            })}
+                                          >
+                                            {t.slug ? (
+                                              <img src={tagIconUrl(t)} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                            ) : (
+                                              <i>{t.name.slice(0, 2)}</i>
+                                            )}
+                                            <span>{t.name}</span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="custom-dark-field">
+                                  <label>{L('Chip tự nhập', 'Custom chip')}</label>
+                                  <form
+                                    className="web-shop-edit-row"
+                                    style={{ gridTemplateColumns: '1fr auto' }}
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const input = e.currentTarget.elements.customChip;
+                                      const v = String(input.value || '').trim().slice(0, 30);
+                                      if (!v) return;
+                                      setFormData((prev) => {
+                                        const cur = prev.webAboutTags || [];
+                                        const raw = `custom:${v}`;
+                                        if (cur.length >= 16 || cur.includes(raw)) return prev;
+                                        return { ...prev, webAboutTags: [...cur, raw] };
+                                      });
+                                      input.value = '';
+                                    }}
+                                  >
+                                    <input name="customChip" type="text" maxLength={30} placeholder={L('VD: Blender', 'e.g. Blender')} />
+                                    <button type="submit" className="splash-preset-btn"><span>+ {L('Thêm', 'Add')}</span></button>
+                                  </form>
+                                </div>
+
+                                {(formData.webAboutTags || []).length > 0 && (
+                                  <div className="web-about-selected">
+                                    {(formData.webAboutTags || []).map((raw) => {
+                                      const tag = resolveAboutTag(raw);
+                                      if (!tag) return null;
+                                      return (
+                                        <span key={raw} className="web-about-selected-chip">
+                                          {tag.name}
+                                          <button
+                                            type="button"
+                                            aria-label={L('Bỏ', 'Remove')}
+                                            onClick={() => setFormData((prev) => ({ ...prev, webAboutTags: (prev.webAboutTags || []).filter((x) => x !== raw) }))}
+                                          >
+                                            ✕
+                                          </button>
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Shop: danh sách liên kết */}
+                      <div className="guns-panel web-extra-panel">
+                        <label className="web-extra-toggle">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(formData.webShopEnabled)}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, webShopEnabled: e.target.checked }))}
+                          />
+                          <span>{L('Shop — danh sách liên kết', 'Shop — link list')}</span>
+                        </label>
+                        {formData.webShopEnabled && (
+                          <div className="web-intro-fields-col">
+                            <div className="custom-dark-field">
+                              <label>{L('Tên khu vực', 'Section title')}</label>
+                              <div className="dark-input-box">
+                                <input
+                                  type="text"
+                                  maxLength={60}
+                                  value={formData.webShopTitle}
+                                  onChange={(e) => setFormData((prev) => ({ ...prev, webShopTitle: e.target.value }))}
+                                  placeholder="Shop"
                                 />
                               </div>
                             </div>
 
-                            <label className="web-extra-toggle">
-                              <input
-                                type="checkbox"
-                                checked={formData.webAboutClock !== false}
-                                onChange={(e) => setFormData((prev) => ({ ...prev, webAboutClock: e.target.checked }))}
-                              />
-                              <span>{L('Hiện thẻ đồng hồ múi giờ', 'Show the timezone clock card')}</span>
-                            </label>
-                            {formData.webAboutClock !== false && (
-                              <div className="custom-dark-field">
-                                <label>{L('Múi giờ của bạn', 'Your timezone')}</label>
-                                <div className="dark-input-box">
-                                  <select
-                                    value={formData.webAboutTimezone}
-                                    onChange={(e) => setFormData((prev) => ({ ...prev, webAboutTimezone: e.target.value }))}
-                                  >
-                                    {ABOUT_TIMEZONES.map((z) => (
-                                      <option key={z} value={z}>{z}</option>
-                                    ))}
-                                  </select>
+                            {(formData.webShopItems || []).map((it, i) => (
+                              <div className="web-shop-edit-row" key={i}>
+                                <input
+                                  type="text"
+                                  maxLength={80}
+                                  value={it.title}
+                                  onChange={(e) => updateShopItem(i, { title: e.target.value })}
+                                  placeholder={L('Tên (vd: Claim Service)', 'Name (e.g. Claim Service)')}
+                                />
+                                <input
+                                  type="url"
+                                  maxLength={500}
+                                  value={it.url}
+                                  onChange={(e) => updateShopItem(i, { url: e.target.value })}
+                                  placeholder="https://..."
+                                />
+                                <button type="button" className="web-shop-remove" onClick={() => removeShopItem(i)} aria-label={L('Xóa', 'Remove')}>✕</button>
+                              </div>
+                            ))}
+
+                            <button
+                              type="button"
+                              className="splash-preset-btn web-shop-add"
+                              onClick={addShopItem}
+                              disabled={(formData.webShopItems || []).length >= 30}
+                            >
+                              <span>+ {L('Thêm liên kết', 'Add link')}</span>
+                            </button>
+                            <small className="web-extra-count">
+                              {L('Chỉ nhận liên kết bắt đầu bằng http:// hoặc https://', 'Only links starting with http:// or https:// are shown')}
+                            </small>
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  )}
+                </div>
+
+                {/* BÊN PHẢI: KHUNG DEMO PROFILE (Tạm ẩn theo yêu cầu — bật lại bằng SHOW_DEMO_PROFILE) */}
+                {SHOW_DEMO_PROFILE && (
+                  <aside className="editor-right-demo">
+                    <div className="demo-panel-header">
+                      {/* Nút chuyển đổi 3 bố cục ở góc trên đầu: Bố cục Basic, Bố cục Thẻ mới, Bố cục WEB */}
+                      <div className="demo-layout-switcher" role="tablist" aria-label={L("Chuyển bố cục", "Layout Switcher")}>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'card' || !formData.layout}
+                          className={`layout-switch-btn ${formData.layout === 'card' || !formData.layout ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('card')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                          </svg>
+                          <span>{language === 'vi' ? 'Bố cục Basic' : 'Basic'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'lanyard'}
+                          className={`layout-switch-btn ${formData.layout === 'lanyard' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('lanyard')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M12 2v5" />
+                            <rect x="5" y="7" width="14" height="15" rx="3" />
+                            <circle cx="12" cy="13" r="2.5" />
+                          </svg>
+                          <span>{language === 'vi' ? 'Bố cục Thẻ mới' : '3D Card'}</span>
+                          {!isPremium && <DiamondIcon className="layout-pro-tag" />}
+                        </button>
+
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={formData.layout === 'web'}
+                          className={`layout-switch-btn ${formData.layout === 'web' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('web')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="2" y="3" width="20" height="18" rx="2" />
+                            <line x1="2" y1="8" x2="22" y2="8" />
+                            <line x1="9" y1="13" x2="19" y2="13" />
+                          </svg>
+                          <span>{language === 'vi' ? 'Bố cục WEB' : 'WEB Layout'}</span>
+                          {!isPremium && <DiamondIcon className="layout-pro-tag" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Sân khấu hiển thị Demo Profile theo thời gian thực */}
+                    <div
+                      className="demo-stage-viewport"
+                      style={{
+                        backgroundColor: bgColor || '#000000',
+                        '--name-scale': (Number(formData.nameScale) || 100) / 100,
+                        '--bio-scale': (Number(formData.bioScale) || 100) / 100,
+                        backgroundImage: formData.backgroundImage ? `url(${formData.backgroundImage})` : undefined
+                      }}
+                    >
+                      <div className="demo-stage-overlay" />
+
+                      <div className="demo-stage-effects">
+                        {renderLiveEffect()}
+                        {splashCursor.enabled && (
+                          <SplashCursor
+                            colors={splashCursor.colors}
+                            rainbow={splashCursor.rainbow}
+                            size={splashCursor.size}
+                            force={splashCursor.force}
+                            swirl={splashCursor.swirl}
+                            trail={splashCursor.trail}
+                            clickSplash={splashCursor.clickSplash}
+                            colorSpeed={splashCursor.colorSpeed}
+                            intensity={splashCursor.intensity}
+                            momentum={splashCursor.momentum}
+                            shading={splashCursor.shading}
+                            glow={splashCursor.glow}
+                            quality={splashCursor.quality || 'high'}
+                            intro
+                            contained={true}
+                          />
+                        )}
+                        {cursorFx.id && (
+                          <CursorFx
+                            id={cursorFx.id}
+                            contained
+                            length={cursorFx.length}
+                            size={cursorFx.size}
+                            trailSpeed={cursorFx.trailSpeed}
+                            particles={cursorFx.particles}
+                            rate={cursorFx.rate}
+                          />
+                        )}
+                        {blobCursor.enabled && (
+                          <BlobCursor
+                            material={blobCursor.material}
+                            color={blobCursor.color}
+                            blend={blobCursor.blend}
+                            size={blobCursor.size}
+                            morph={blobCursor.morph}
+                            morphSpeed={blobCursor.morphSpeed}
+                            depth={blobCursor.depth}
+                            trail={blobCursor.trail}
+                            lag={blobCursor.lag}
+                            goo={blobCursor.goo}
+                            stretch={blobCursor.stretch}
+                            wobble={blobCursor.wobble}
+                            drip={blobCursor.drip}
+                            shine={blobCursor.shine}
+                            splash={blobCursor.splash}
+                            splashCount={blobCursor.splashCount}
+                            splashSpeed={blobCursor.splashSpeed}
+                            splashSize={blobCursor.splashSize}
+                            splashGravity={blobCursor.splashGravity}
+                            regrow={blobCursor.regrow}
+                            shadow={blobCursor.shadow}
+                            hideCursor={blobCursor.hideCursor}
+                          />
+                        )}
+                      </div>
+
+                      <div className="demo-stage-content" style={{ flexDirection: 'column', gap: 14 }}>
+                        {formData.layout === 'web' ? (
+                          <div className="demo-web-layout-scroll">
+                            {/* Phần 1: Hero giống ảnh MonkeDev (Avatar vuông bo góc bên trái + Tên | Icon Kim cương & Bio bên phải + Đường kẻ ngang phát sáng) */}
+                            <div className="demo-web-hero">
+                              <div className="demo-web-hero-row">
+                                <div className={`demo-web-avatar-box ${otherSettings.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
+                                  {formData.avatar ? (
+                                    <img src={formData.avatar} alt="" className="demo-web-avatar" />
+                                  ) : (
+                                    <img src="/logo-konone-v1.png" alt="KonOne" className="demo-web-avatar demo-default-logo" />
+                                  )}
+                                  {otherSettings.discordAvatarDecoration && formData.avatarFrame && (
+                                    <img src={formData.avatarFrame} alt="" className="demo-web-avatar-frame" />
+                                  )}
                                 </div>
+
+                                <div className="demo-web-hero-text">
+                                  <div className="demo-web-name-line">
+                                    <h3
+                                      className="demo-web-name"
+                                      style={{
+                                        color: textColor,
+                                        textShadow: glowSettings.username
+                                          ? `0 0 14px ${textColor}, 0 0 26px ${textColor}66`
+                                          : 'none'
+                                      }}
+                                    >
+                                      {formData.displayName || formData.username || 'MonkeDev'}
+                                    </h3>
+                                    <span className="demo-web-cursor-bar">|</span>
+                                    {demoBadges.length > 0 && (
+                                      <div className="demo-web-badge-circle" style={{ color: textColor }}>
+                                        {demoBadges.map((b) => (
+                                          <span
+                                            key={b.key}
+                                            className="demo-badge-ico"
+                                            title={b.label}
+                                            style={{
+                                              filter: glowSettings.badges
+                                                ? `drop-shadow(0 0 6px ${textColor})`
+                                                : 'none'
+                                            }}
+                                          >
+                                            {b.icon}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="demo-web-bio-line" style={{ color: textColor }}>
+                                    <span>{formData.bio || 'Owner @ LA | Over 1M Installs | 32K'}</span>
+                                    <span className="demo-web-cursor-thin">|</span>
+                                  </div>
+
+                                  {renderDemoSocialsRow('demo-web-socials')}
+                                </div>
+                              </div>
+
+                              <div className="demo-web-scroll-hint">↓</div>
+                            </div>
+
+                            {/* Trang Giới thiệu (tùy chọn) */}
+                            {formData.webAboutEnabled && (
+                              <div className="demo-web-about" style={{ color: textColor }}>
+                                <h4 style={{ color: textColor }}>{formData.webAboutTitle || L('Về tôi', 'About Me')}</h4>
+                                {formData.webAboutSubtitle && <small style={{ color: `${textColor}88` }}>{formData.webAboutSubtitle}</small>}
+                                <p style={{ color: `${textColor}cc` }}>
+                                  {(formData.webAboutText || '').trim() || L('Nội dung giới thiệu của bạn...', 'Your introduction text...')}
+                                </p>
                               </div>
                             )}
 
-                            <div className="custom-dark-field">
-                              <label>{L('Bạn là...', 'You are a...')}</label>
-                              <div className="web-about-mode-switch">
-                                {ABOUT_ROLES.map((r) => (
-                                  <button
-                                    type="button"
-                                    key={r.id || 'none'}
-                                    className={(formData.webAboutRole || '') === r.id ? 'active' : ''}
-                                    onClick={() => setFormData((prev) => ({ ...prev, webAboutRole: r.id }))}
-                                  >
-                                    {L(r.vi, r.en)}
-                                  </button>
+                            {/* Shop: danh sách liên kết */}
+                            {formData.webShopEnabled && (
+                              <div className="demo-web-shop">
+                                <h4 style={{ color: textColor }}>{formData.webShopTitle || 'Shop'}</h4>
+                                {(formData.webShopItems || []).filter((it) => /^https?:\/\//i.test(String(it.url || '').trim())).slice(0, 4).map((it, i) => (
+                                  <div className="demo-web-shop-item" key={i} style={{ color: textColor }}>
+                                    <strong>{it.title || it.url}</strong>
+                                    <small>{it.url}</small>
+                                  </div>
                                 ))}
                               </div>
-                            </div>
-
-                            {formData.webAboutRole && (
-                              <div className="custom-dark-field">
-                                <label>
-                                  {formData.webAboutRole === 'developer'
-                                    ? L('Ngôn ngữ / công nghệ (chọn tối đa 16)', 'Languages / tech (up to 16)')
-                                    : formData.webAboutRole === 'gamer'
-                                      ? L('Game bạn chơi (chọn tối đa 16)', 'Games you play (up to 16)')
-                                      : L('Nền tảng / công cụ (chọn tối đa 16)', 'Platforms / tools (up to 16)')}
-                                </label>
-                                <div className="game-picker-grid">
-                                  {(ABOUT_TAGS_BY_ROLE[formData.webAboutRole] || []).map((t) => {
-                                    const on = (formData.webAboutTags || []).includes(t.id);
-                                    return (
-                                      <button
-                                        type="button"
-                                        key={t.id}
-                                        className={`game-picker-item${on ? ' active' : ''}`}
-                                        onClick={() => setFormData((prev) => {
-                                          const cur = prev.webAboutTags || [];
-                                          if (cur.includes(t.id)) return { ...prev, webAboutTags: cur.filter((x) => x !== t.id) };
-                                          if (cur.length >= 16) return prev;
-                                          return { ...prev, webAboutTags: [...cur, t.id] };
-                                        })}
-                                      >
-                                        {t.slug ? (
-                                          <img src={tagIconUrl(t)} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                                        ) : (
-                                          <i>{t.name.slice(0, 2)}</i>
-                                        )}
-                                        <span>{t.name}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
                             )}
 
-                            <div className="custom-dark-field">
-                              <label>{L('Chip tự nhập', 'Custom chip')}</label>
-                              <form
-                                className="web-shop-edit-row"
-                                style={{ gridTemplateColumns: '1fr auto' }}
-                                onSubmit={(e) => {
-                                  e.preventDefault();
-                                  const input = e.currentTarget.elements.customChip;
-                                  const v = String(input.value || '').trim().slice(0, 30);
-                                  if (!v) return;
-                                  setFormData((prev) => {
-                                    const cur = prev.webAboutTags || [];
-                                    const raw = `custom:${v}`;
-                                    if (cur.length >= 16 || cur.includes(raw)) return prev;
-                                    return { ...prev, webAboutTags: [...cur, raw] };
-                                  });
-                                  input.value = '';
-                                }}
-                              >
-                                <input name="customChip" type="text" maxLength={30} placeholder={L('VD: Blender', 'e.g. Blender')} />
-                                <button type="submit" className="splash-preset-btn"><span>+ {L('Thêm', 'Add')}</span></button>
-                              </form>
+                            {/* Cuối trang: Poster đứng bên trái, Chữ giới thiệu bên phải */}
+                            <div className="demo-web-showcase">
+                              <div className="demo-web-poster-card">
+                                {formData.webPosterImage || formData.coverImage || formData.avatar ? (
+                                  <img
+                                    src={formData.webPosterImage || formData.coverImage || formData.avatar}
+                                    alt="Poster"
+                                    className="demo-web-poster-img"
+                                  />
+                                ) : (
+                                  <div className="demo-web-poster-placeholder">
+                                    <span>{L("POSTER ĐỨNG", "VERTICAL POSTER")}</span>
+                                    <small>2:3</small>
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="demo-web-intro-col" style={{ color: textColor }}>
+                                <span className="demo-web-eyebrow" style={{ color: formData.lanyardStrapColor || '#22c55e' }}>
+                                  {L("GIỚI THIỆU", "INTRODUCTION")}
+                                </span>
+                                <h4 className="demo-web-intro-title" style={{ color: textColor }}>
+                                  {formData.webIntroTitle ||
+                                    L(
+                                      `Giới thiệu về ${formData.displayName || formData.username || 'tôi'}`,
+                                      `About ${formData.displayName || formData.username || 'me'}`
+                                    )}
+                                </h4>
+                                <p className="demo-web-intro-p" style={{ color: `${textColor}cc` }}>
+                                  {formData.webIntroText ||
+                                    formData.bio ||
+                                    L(
+                                      'Chào mừng bạn đến với không gian cá nhân của tôi. Cuộn xuống để khám phá các dự án, câu chuyện và liên kết mạng xã hội.',
+                                      'Welcome to my personal space. Scroll down to explore my projects, stories and social links.'
+                                    )}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ) : formData.layout === 'lanyard' ? (
+                          <>
+                            <LanyardCard
+                              profile={{
+                                ...formData,
+                                customLinks,
+                                socialPosition,
+                                profileOpacity,
+                                profileBlur,
+                                textColor,
+                                avatarFrame: otherSettings.discordAvatarDecoration ? formData.avatarFrame : '',
+                                userId: currentUser?.uid,
+                                viewCount,
+                                textFontFamily
+                              }}
+                              interactive={true}
+                              compact={true}
+                              strapColor={formData.lanyardStrapColor || accentColor}
+                              cardBgColor={formData.lanyardCardColor || formData.cardColor || '#18161c'}
+                              cardOpacity={profileOpacity}
+                              cardBlur={profileBlur}
+                              badgeLabel={formData.lanyardBadgeLabel || 'KONONE PASS'}
+                            />
+                            {socialPosition === 'outside' && renderDemoSocialsRow('outside-demo-socials')}
+                          </>
+                        ) : (
+                          <>
+                            <div
+                              className={`demo-basic-card guns-style-demo-card${profileBlur > 0 ? ' guns-glass' : ''}`}
+                              style={{
+                                borderColor:
+                                  profileOpacity <= 5
+                                    ? 'transparent'
+                                    : `${formData.lanyardStrapColor || accentColor}33`,
+                                color: textColor,
+                                background:
+                                  profileOpacity <= 2
+                                    ? 'transparent'
+                                    : profileGradient
+                                      ? `linear-gradient(145deg, ${hexToRgba(
+                                        formData.gradientFrom || formData.lanyardCardColor || formData.cardColor || '#18161c',
+                                        Math.max(0, profileOpacity / 100)
+                                      )}, ${hexToRgba(
+                                        formData.gradientTo || formData.lanyardStrapColor || accentColor,
+                                        Math.max(0, (profileOpacity / 100) * 0.65)
+                                      )})`
+                                      : hexToRgba(
+                                        formData.lanyardCardColor || formData.cardColor || '#18161c',
+                                        Math.max(0, profileOpacity / 100)
+                                      ),
+                                backdropFilter:
+                                  profileBlur > 0 ? `blur(${Math.round((profileBlur / 100) * 40)}px)` : 'none',
+                                WebkitBackdropFilter:
+                                  profileBlur > 0 ? `blur(${Math.round((profileBlur / 100) * 40)}px)` : 'none',
+                                boxShadow: profileOpacity <= 5 ? 'none' : undefined
+                              }}
+                            >
+                              <div className="demo-basic-body guns-demo-body">
+                                <div className={`demo-basic-avatar-wrap guns-demo-avatar-wrap ${otherSettings.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
+                                  {formData.avatar ? (
+                                    <img src={formData.avatar} alt="" className="demo-basic-avatar" />
+                                  ) : (
+                                    <img src="/logo-konone-v1.png" alt="KonOne" className="demo-basic-avatar demo-default-logo" />
+                                  )}
+                                  {otherSettings.discordAvatarDecoration && formData.avatarFrame && (
+                                    <img src={formData.avatarFrame} alt="" className="demo-basic-frame" />
+                                  )}
+                                </div>
+
+                                <h3
+                                  className="demo-basic-name"
+                                  style={{
+                                    color: textColor,
+                                    fontFamily: textFontFamily || 'inherit',
+                                    textShadow: glowSettings.username
+                                      ? `0 0 14px ${textColor}aa, 0 0 26px ${textColor}44`
+                                      : text3DEffect
+                                        ? '2px 2px 0 rgba(0,0,0,0.4), 4px 4px 0 rgba(0,0,0,0.2)'
+                                        : 'none'
+                                  }}
+                                >
+                                  {formData.displayName || formData.username || 'KonOne'}
+                                </h3>
+
+                                {/* Khung Pill chứa Danh hiệu (Icon Kim cương tự hiển thị khi có Premium + Danh hiệu Admin cấp) */}
+                                {demoBadges.length > 0 && (
+                                  <div
+                                    className="demo-badges-pill"
+                                    style={{
+                                      color: textColor,
+                                      borderColor: `${textColor}1f`
+                                    }}
+                                  >
+                                    {demoBadges.map((b) => (
+                                      <span
+                                        key={b.key}
+                                        className="demo-badge-ico"
+                                        title={b.label}
+                                        style={{
+                                          filter: glowSettings.badges
+                                            ? `drop-shadow(0 0 6px ${textColor})`
+                                            : 'none'
+                                        }}
+                                      >
+                                        {b.icon}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <p className="demo-basic-bio" style={{ color: textColor, opacity: 0.88 }}>
+                                  {formData.bio || 'this is my description'}
+                                </p>
+
+                                {formData.location && (
+                                  <div className="demo-basic-location">
+                                    <span>📍 {formData.location}</span>
+                                  </div>
+                                )}
+
+                                <GamePresence profile={formData} textColor={textColor} demo />
+
+                                {hasPresence && (
+                                  <div className="demo-basic-presence">
+                                    <span className="demo-presence-dot" />
+                                    <div className="demo-presence-info">
+                                      <strong>{formData.presenceTitle || 'Activity'}</strong>
+                                      {formData.presenceSubtitle && <small>{formData.presenceSubtitle}</small>}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {socialPosition === 'inside' && renderDemoSocialsRow('inside-demo-socials')}
+                              </div>
                             </div>
 
-                            {(formData.webAboutTags || []).length > 0 && (
-                              <div className="web-about-selected">
-                                {(formData.webAboutTags || []).map((raw) => {
-                                  const tag = resolveAboutTag(raw);
-                                  if (!tag) return null;
-                                  return (
-                                    <span key={raw} className="web-about-selected-chip">
-                                      {tag.name}
-                                      <button
-                                        type="button"
-                                        aria-label={L('Bỏ', 'Remove')}
-                                        onClick={() => setFormData((prev) => ({ ...prev, webAboutTags: (prev.webAboutTags || []).filter((x) => x !== raw) }))}
-                                      >
-                                        ✕
-                                      </button>
-                                    </span>
-                                  );
-                                })}
+                            {socialPosition === 'outside' && renderDemoSocialsRow('outside-demo-socials')}
+
+                            {/* Khung Âm Thanh ở dưới nếu thêm âm thanh (giống ảnh mẫu spool) */}
+                            {formData.musicUrl && (
+                              <div
+                                className={`demo-audio-player-card${profileBlur > 0 ? ' guns-glass' : ''}`}
+                                style={{
+                                  color: textColor,
+                                  ...musicBoxSyncStyle({
+                                    cardColor: formData.lanyardCardColor || formData.cardColor,
+                                    musicBoxColor: formData.musicBoxColor,
+                                    opacity: profileOpacity,
+                                    blur: profileBlur,
+                                    gradient: profileGradient,
+                                    gradientFrom: formData.gradientFrom || formData.lanyardCardColor || formData.cardColor,
+                                    gradientTo: formData.gradientTo || formData.lanyardStrapColor || accentColor
+                                  })
+                                }}
+                              >
+                                <img
+                                  src={
+                                    demoYoutubeId
+                                      ? `https://img.youtube.com/vi/${demoYoutubeId}/hqdefault.jpg`
+                                      : formData.avatar || '/logo-konone-v1.png'
+                                  }
+                                  alt=""
+                                  className="demo-audio-thumb"
+                                />
+                                <div className="demo-audio-main">
+                                  <div className="demo-audio-title" style={{ color: textColor }}>
+                                    {demoAudioTitle || `${formData.displayName || formData.username || 'KONONE'} — AUDIO`}
+                                  </div>
+                                  <div className="demo-audio-timeline">
+                                    <span>0:05</span>
+                                    <div className="demo-audio-bar">
+                                      <div className="demo-audio-fill" style={{ background: formData.musicAccentColor || textColor, width: '24%' }} />
+                                    </div>
+                                    <span>3:18</span>
+                                  </div>
+                                </div>
+                                <div className="demo-audio-ctrls" style={{ color: formData.musicAccentColor || textColor }}>
+                                  <span>⏮</span>
+                                  <span>▶</span>
+                                  <span>⏭</span>
+                                </div>
                               </div>
                             )}
                           </>
                         )}
                       </div>
-                    )}
-                  </div>
-
-                  {/* Shop: danh sách liên kết */}
-                  <div className="guns-panel web-extra-panel">
-                    <label className="web-extra-toggle">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(formData.webShopEnabled)}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, webShopEnabled: e.target.checked }))}
-                      />
-                      <span>{L('Shop — danh sách liên kết', 'Shop — link list')}</span>
-                    </label>
-                    {formData.webShopEnabled && (
-                      <div className="web-intro-fields-col">
-                        <div className="custom-dark-field">
-                          <label>{L('Tên khu vực', 'Section title')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="text"
-                              maxLength={60}
-                              value={formData.webShopTitle}
-                              onChange={(e) => setFormData((prev) => ({ ...prev, webShopTitle: e.target.value }))}
-                              placeholder="Shop"
-                            />
-                          </div>
-                        </div>
-
-                        {(formData.webShopItems || []).map((it, i) => (
-                          <div className="web-shop-edit-row" key={i}>
-                            <input
-                              type="text"
-                              maxLength={80}
-                              value={it.title}
-                              onChange={(e) => updateShopItem(i, { title: e.target.value })}
-                              placeholder={L('Tên (vd: Claim Service)', 'Name (e.g. Claim Service)')}
-                            />
-                            <input
-                              type="url"
-                              maxLength={500}
-                              value={it.url}
-                              onChange={(e) => updateShopItem(i, { url: e.target.value })}
-                              placeholder="https://..."
-                            />
-                            <button type="button" className="web-shop-remove" onClick={() => removeShopItem(i)} aria-label={L('Xóa', 'Remove')}>✕</button>
-                          </div>
-                        ))}
-
-                        <button
-                          type="button"
-                          className="splash-preset-btn web-shop-add"
-                          onClick={addShopItem}
-                          disabled={(formData.webShopItems || []).length >= 30}
-                        >
-                          <span>+ {L('Thêm liên kết', 'Add link')}</span>
-                        </button>
-                        <small className="web-extra-count">
-                          {L('Chỉ nhận liên kết bắt đầu bằng http:// hoặc https://', 'Only links starting with http:// or https:// are shown')}
-                        </small>
-                      </div>
-                    )}
-                  </div>
-                </section>
-              )}
-            </div>
-
-            {/* BÊN PHẢI: KHUNG DEMO PROFILE (Tạm ẩn theo yêu cầu — bật lại bằng SHOW_DEMO_PROFILE) */}
-            {SHOW_DEMO_PROFILE && (
-            <aside className="editor-right-demo">
-              <div className="demo-panel-header">
-                {/* Nút chuyển đổi 3 bố cục ở góc trên đầu: Bố cục Basic, Bố cục Thẻ mới, Bố cục WEB */}
-                <div className="demo-layout-switcher" role="tablist" aria-label={L("Chuyển bố cục", "Layout Switcher")}>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={formData.layout === 'card' || !formData.layout}
-                    className={`layout-switch-btn ${formData.layout === 'card' || !formData.layout ? 'active' : ''}`}
-                    onClick={() => handleLayoutSwitch('card')}
-                  >
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="4" width="18" height="16" rx="2" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>{language === 'vi' ? 'Bố cục Basic' : 'Basic'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={formData.layout === 'lanyard'}
-                    className={`layout-switch-btn ${formData.layout === 'lanyard' ? 'active' : ''}`}
-                    onClick={() => handleLayoutSwitch('lanyard')}
-                  >
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 2v5" />
-                      <rect x="5" y="7" width="14" height="15" rx="3" />
-                      <circle cx="12" cy="13" r="2.5" />
-                    </svg>
-                    <span>{language === 'vi' ? 'Bố cục Thẻ mới' : '3D Card'}</span>
-                    {!isPremium && <DiamondIcon className="layout-pro-tag" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={formData.layout === 'web'}
-                    className={`layout-switch-btn ${formData.layout === 'web' ? 'active' : ''}`}
-                    onClick={() => handleLayoutSwitch('web')}
-                  >
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="3" width="20" height="18" rx="2" />
-                      <line x1="2" y1="8" x2="22" y2="8" />
-                      <line x1="9" y1="13" x2="19" y2="13" />
-                    </svg>
-                    <span>{language === 'vi' ? 'Bố cục WEB' : 'WEB Layout'}</span>
-                    {!isPremium && <DiamondIcon className="layout-pro-tag" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Sân khấu hiển thị Demo Profile theo thời gian thực */}
-              <div
-                className="demo-stage-viewport"
-                style={{
-                  backgroundColor: bgColor || '#000000',
-                  '--name-scale': (Number(formData.nameScale) || 100) / 100,
-                  '--bio-scale': (Number(formData.bioScale) || 100) / 100,
-                  backgroundImage: formData.backgroundImage ? `url(${formData.backgroundImage})` : undefined
-                }}
-              >
-                <div className="demo-stage-overlay" />
-
-                <div className="demo-stage-effects">
-                  {renderLiveEffect()}
-                  {splashCursor.enabled && (
-                    <SplashCursor
-                      colors={splashCursor.colors}
-                      rainbow={splashCursor.rainbow}
-                      size={splashCursor.size}
-                      force={splashCursor.force}
-                      swirl={splashCursor.swirl}
-                      trail={splashCursor.trail}
-                      clickSplash={splashCursor.clickSplash}
-                      colorSpeed={splashCursor.colorSpeed}
-                      intensity={splashCursor.intensity}
-                      momentum={splashCursor.momentum}
-                      shading={splashCursor.shading}
-                      glow={splashCursor.glow}
-                      quality={splashCursor.quality || 'high'}
-                      intro
-                      contained={true}
-                    />
-                  )}
-                  {cursorFx.id && (
-                    <CursorFx
-                      id={cursorFx.id}
-                      contained
-                      length={cursorFx.length}
-                      size={cursorFx.size}
-                      trailSpeed={cursorFx.trailSpeed}
-                      particles={cursorFx.particles}
-                      rate={cursorFx.rate}
-                    />
-                  )}
-                  {blobCursor.enabled && (
-                    <BlobCursor
-                      material={blobCursor.material}
-                      color={blobCursor.color}
-                      blend={blobCursor.blend}
-                      size={blobCursor.size}
-                      morph={blobCursor.morph}
-                      morphSpeed={blobCursor.morphSpeed}
-                      depth={blobCursor.depth}
-                      trail={blobCursor.trail}
-                      lag={blobCursor.lag}
-                      goo={blobCursor.goo}
-                      stretch={blobCursor.stretch}
-                      wobble={blobCursor.wobble}
-                      drip={blobCursor.drip}
-                      shine={blobCursor.shine}
-                      splash={blobCursor.splash}
-                      splashCount={blobCursor.splashCount}
-                      splashSpeed={blobCursor.splashSpeed}
-                      splashSize={blobCursor.splashSize}
-                      splashGravity={blobCursor.splashGravity}
-                      regrow={blobCursor.regrow}
-                      shadow={blobCursor.shadow}
-                      hideCursor={blobCursor.hideCursor}
-                    />
-                  )}
-                </div>
-
-                <div className="demo-stage-content" style={{ flexDirection: 'column', gap: 14 }}>
-                  {formData.layout === 'web' ? (
-                    <div className="demo-web-layout-scroll">
-                      {/* Phần 1: Hero giống ảnh MonkeDev (Avatar vuông bo góc bên trái + Tên | Icon Kim cương & Bio bên phải + Đường kẻ ngang phát sáng) */}
-                      <div className="demo-web-hero">
-                        <div className="demo-web-hero-row">
-                          <div className={`demo-web-avatar-box ${otherSettings.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
-                            {formData.avatar ? (
-                              <img src={formData.avatar} alt="" className="demo-web-avatar" />
-                            ) : (
-                              <img src="/logo-konone-v1.png" alt="KonOne" className="demo-web-avatar demo-default-logo" />
-                            )}
-                            {otherSettings.discordAvatarDecoration && formData.avatarFrame && (
-                              <img src={formData.avatarFrame} alt="" className="demo-web-avatar-frame" />
-                            )}
-                          </div>
-
-                          <div className="demo-web-hero-text">
-                            <div className="demo-web-name-line">
-                              <h3
-                                className="demo-web-name"
-                                style={{
-                                  color: textColor,
-                                  textShadow: glowSettings.username
-                                    ? `0 0 14px ${textColor}, 0 0 26px ${textColor}66`
-                                    : 'none'
-                                }}
-                              >
-                                {formData.displayName || formData.username || 'MonkeDev'}
-                              </h3>
-                              <span className="demo-web-cursor-bar">|</span>
-                              {demoBadges.length > 0 && (
-                                <div className="demo-web-badge-circle" style={{ color: textColor }}>
-                                  {demoBadges.map((b) => (
-                                    <span
-                                      key={b.key}
-                                      className="demo-badge-ico"
-                                      title={b.label}
-                                      style={{
-                                        filter: glowSettings.badges
-                                          ? `drop-shadow(0 0 6px ${textColor})`
-                                          : 'none'
-                                      }}
-                                    >
-                                      {b.icon}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="demo-web-bio-line" style={{ color: textColor }}>
-                              <span>{formData.bio || 'Owner @ LA | Over 1M Installs | 32K'}</span>
-                              <span className="demo-web-cursor-thin">|</span>
-                            </div>
-
-                            {renderDemoSocialsRow('demo-web-socials')}
-                          </div>
-                        </div>
-
-                        <div className="demo-web-scroll-hint">↓</div>
-                      </div>
-
-                      {/* Trang Giới thiệu (tùy chọn) */}
-                      {formData.webAboutEnabled && (
-                        <div className="demo-web-about" style={{ color: textColor }}>
-                          <h4 style={{ color: textColor }}>{formData.webAboutTitle || L('Về tôi', 'About Me')}</h4>
-                          {formData.webAboutSubtitle && <small style={{ color: `${textColor}88` }}>{formData.webAboutSubtitle}</small>}
-                          <p style={{ color: `${textColor}cc` }}>
-                            {(formData.webAboutText || '').trim() || L('Nội dung giới thiệu của bạn...', 'Your introduction text...')}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Shop: danh sách liên kết */}
-                      {formData.webShopEnabled && (
-                        <div className="demo-web-shop">
-                          <h4 style={{ color: textColor }}>{formData.webShopTitle || 'Shop'}</h4>
-                          {(formData.webShopItems || []).filter((it) => /^https?:\/\//i.test(String(it.url || '').trim())).slice(0, 4).map((it, i) => (
-                            <div className="demo-web-shop-item" key={i} style={{ color: textColor }}>
-                              <strong>{it.title || it.url}</strong>
-                              <small>{it.url}</small>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Cuối trang: Poster đứng bên trái, Chữ giới thiệu bên phải */}
-                      <div className="demo-web-showcase">
-                        <div className="demo-web-poster-card">
-                          {formData.webPosterImage || formData.coverImage || formData.avatar ? (
-                            <img
-                              src={formData.webPosterImage || formData.coverImage || formData.avatar}
-                              alt="Poster"
-                              className="demo-web-poster-img"
-                            />
-                          ) : (
-                            <div className="demo-web-poster-placeholder">
-                              <span>{L("POSTER ĐỨNG", "VERTICAL POSTER")}</span>
-                              <small>2:3</small>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="demo-web-intro-col" style={{ color: textColor }}>
-                          <span className="demo-web-eyebrow" style={{ color: formData.lanyardStrapColor || '#22c55e' }}>
-                            {L("GIỚI THIỆU", "INTRODUCTION")}
-                          </span>
-                          <h4 className="demo-web-intro-title" style={{ color: textColor }}>
-                            {formData.webIntroTitle ||
-                              L(
-                                `Giới thiệu về ${formData.displayName || formData.username || 'tôi'}`,
-                                `About ${formData.displayName || formData.username || 'me'}`
-                              )}
-                          </h4>
-                          <p className="demo-web-intro-p" style={{ color: `${textColor}cc` }}>
-                            {formData.webIntroText ||
-                              formData.bio ||
-                              L(
-                                'Chào mừng bạn đến với không gian cá nhân của tôi. Cuộn xuống để khám phá các dự án, câu chuyện và liên kết mạng xã hội.',
-                                'Welcome to my personal space. Scroll down to explore my projects, stories and social links.'
-                              )}
-                          </p>
-                        </div>
-                      </div>
                     </div>
-                  ) : formData.layout === 'lanyard' ? (
-                    <>
-                      <LanyardCard
-                        profile={{
-                          ...formData,
-                          customLinks,
-                          socialPosition,
-                          profileOpacity,
-                          profileBlur,
-                          textColor,
-                          avatarFrame: otherSettings.discordAvatarDecoration ? formData.avatarFrame : '',
-                          userId: currentUser?.uid,
-                          viewCount,
-                          textFontFamily
-                        }}
-                        interactive={true}
-                        compact={true}
-                        strapColor={formData.lanyardStrapColor || accentColor}
-                        cardBgColor={formData.lanyardCardColor || formData.cardColor || '#18161c'}
-                        cardOpacity={profileOpacity}
-                        cardBlur={profileBlur}
-                        badgeLabel={formData.lanyardBadgeLabel || 'KONONE PASS'}
-                      />
-                      {socialPosition === 'outside' && renderDemoSocialsRow('outside-demo-socials')}
-                    </>
-                  ) : (
-                    <>
-                    <div
-                      className={`demo-basic-card guns-style-demo-card${profileBlur > 0 ? ' guns-glass' : ''}`}
-                      style={{
-                        borderColor:
-                          profileOpacity <= 5
-                            ? 'transparent'
-                            : `${formData.lanyardStrapColor || accentColor}33`,
-                        color: textColor,
-                        background:
-                          profileOpacity <= 2
-                            ? 'transparent'
-                            : profileGradient
-                              ? `linear-gradient(145deg, ${hexToRgba(
-                                  formData.gradientFrom || formData.lanyardCardColor || formData.cardColor || '#18161c',
-                                  Math.max(0, profileOpacity / 100)
-                                )}, ${hexToRgba(
-                                  formData.gradientTo || formData.lanyardStrapColor || accentColor,
-                                  Math.max(0, (profileOpacity / 100) * 0.65)
-                                )})`
-                              : hexToRgba(
-                                  formData.lanyardCardColor || formData.cardColor || '#18161c',
-                                  Math.max(0, profileOpacity / 100)
-                                ),
-                        backdropFilter:
-                          profileBlur > 0 ? `blur(${Math.round((profileBlur / 100) * 40)}px)` : 'none',
-                        WebkitBackdropFilter:
-                          profileBlur > 0 ? `blur(${Math.round((profileBlur / 100) * 40)}px)` : 'none',
-                        boxShadow: profileOpacity <= 5 ? 'none' : undefined
-                      }}
-                    >
-                      <div className="demo-basic-body guns-demo-body">
-                        <div className={`demo-basic-avatar-wrap guns-demo-avatar-wrap ${otherSettings.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
-                          {formData.avatar ? (
-                            <img src={formData.avatar} alt="" className="demo-basic-avatar" />
-                          ) : (
-                            <img src="/logo-konone-v1.png" alt="KonOne" className="demo-basic-avatar demo-default-logo" />
-                          )}
-                          {otherSettings.discordAvatarDecoration && formData.avatarFrame && (
-                            <img src={formData.avatarFrame} alt="" className="demo-basic-frame" />
-                          )}
-                        </div>
-
-                        <h3
-                          className="demo-basic-name"
-                          style={{
-                            color: textColor,
-                            fontFamily: textFontFamily || 'inherit',
-                            textShadow: glowSettings.username
-                              ? `0 0 14px ${textColor}aa, 0 0 26px ${textColor}44`
-                              : text3DEffect
-                                ? '2px 2px 0 rgba(0,0,0,0.4), 4px 4px 0 rgba(0,0,0,0.2)'
-                                : 'none'
-                          }}
-                        >
-                          {formData.displayName || formData.username || 'KonOne'}
-                        </h3>
-
-                        {/* Khung Pill chứa Danh hiệu (Icon Kim cương tự hiển thị khi có Premium + Danh hiệu Admin cấp) */}
-                        {demoBadges.length > 0 && (
-                          <div
-                            className="demo-badges-pill"
-                            style={{
-                              color: textColor,
-                              borderColor: `${textColor}1f`
-                            }}
-                          >
-                            {demoBadges.map((b) => (
-                              <span
-                                key={b.key}
-                                className="demo-badge-ico"
-                                title={b.label}
-                                style={{
-                                  filter: glowSettings.badges
-                                    ? `drop-shadow(0 0 6px ${textColor})`
-                                    : 'none'
-                                }}
-                              >
-                                {b.icon}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <p className="demo-basic-bio" style={{ color: textColor, opacity: 0.88 }}>
-                          {formData.bio || 'this is my description'}
-                        </p>
-
-                        {formData.location && (
-                          <div className="demo-basic-location">
-                            <span>📍 {formData.location}</span>
-                          </div>
-                        )}
-
-                        <GamePresence profile={formData} textColor={textColor} demo />
-
-                        {hasPresence && (
-                          <div className="demo-basic-presence">
-                            <span className="demo-presence-dot" />
-                            <div className="demo-presence-info">
-                              <strong>{formData.presenceTitle || 'Activity'}</strong>
-                              {formData.presenceSubtitle && <small>{formData.presenceSubtitle}</small>}
-                            </div>
-                          </div>
-                        )}
-
-                        {socialPosition === 'inside' && renderDemoSocialsRow('inside-demo-socials')}
-                      </div>
-                    </div>
-
-                    {socialPosition === 'outside' && renderDemoSocialsRow('outside-demo-socials')}
-
-                    {/* Khung Âm Thanh ở dưới nếu thêm âm thanh (giống ảnh mẫu spool) */}
-                    {formData.musicUrl && (
-                      <div
-                        className={`demo-audio-player-card${profileBlur > 0 ? ' guns-glass' : ''}`}
-                        style={{
-                          color: textColor,
-                          ...musicBoxSyncStyle({
-                            cardColor: formData.lanyardCardColor || formData.cardColor,
-                            musicBoxColor: formData.musicBoxColor,
-                            opacity: profileOpacity,
-                            blur: profileBlur,
-                            gradient: profileGradient,
-                            gradientFrom: formData.gradientFrom || formData.lanyardCardColor || formData.cardColor,
-                            gradientTo: formData.gradientTo || formData.lanyardStrapColor || accentColor
-                          })
-                        }}
-                      >
-                        <img
-                          src={
-                            demoYoutubeId
-                              ? `https://img.youtube.com/vi/${demoYoutubeId}/hqdefault.jpg`
-                              : formData.avatar || '/logo-konone-v1.png'
-                          }
-                          alt=""
-                          className="demo-audio-thumb"
-                        />
-                        <div className="demo-audio-main">
-                          <div className="demo-audio-title" style={{ color: textColor }}>
-                            {demoAudioTitle || `${formData.displayName || formData.username || 'KONONE'} — AUDIO`}
-                          </div>
-                          <div className="demo-audio-timeline">
-                            <span>0:05</span>
-                            <div className="demo-audio-bar">
-                              <div className="demo-audio-fill" style={{ background: formData.musicAccentColor || textColor, width: '24%' }} />
-                            </div>
-                            <span>3:18</span>
-                          </div>
-                        </div>
-                        <div className="demo-audio-ctrls" style={{ color: formData.musicAccentColor || textColor }}>
-                          <span>⏮</span>
-                          <span>▶</span>
-                          <span>⏭</span>
-                        </div>
-                      </div>
-                    )}
-                    </>
-                  )}
-                </div>
+                  </aside>
+                )}
               </div>
-            </aside>
-            )}
-          </div>
             </>
           )}
 

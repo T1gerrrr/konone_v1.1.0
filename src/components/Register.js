@@ -71,6 +71,7 @@ export default function Register() {
 
       <SocialButtons
         mode="register"
+        prefillEmail={email}
         onSuccess={handleSocial}
         onError={setError}
         disabled={loading}

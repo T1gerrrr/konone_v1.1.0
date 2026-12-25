@@ -132,7 +132,7 @@ export default function AccountSettings({ profile }) {
               <strong>{L('Sẽ bị xóa ngay:', 'Deleted immediately:')}</strong>
               <ul>
                 <li>{L('Tài khoản đăng nhập', 'Your login account')} ({currentUser?.email})</li>
-                <li>{L('Hồ sơ công khai', 'Your public profile')}{profile?.username ? ` konone.fun/${profile.username}` : ''}</li>
+                <li>{L('Hồ sơ công khai', 'Your public profile')}{profile?.username ? ` KonOne.online/${profile.username}` : ''}</li>
                 <li>{L('Liên kết, cài đặt giao diện, nhạc, thống kê lượt xem', 'Links, appearance settings, music, view stats')}</li>
                 <li>{L('Gói Premium còn lại (không hoàn tiền phần chưa dùng)', 'Remaining Premium time (unused time is not refunded)')}</li>
               </ul>
