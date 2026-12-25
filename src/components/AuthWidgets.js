@@ -52,6 +52,12 @@ const GithubIcon = () => (
   </svg>
 );
 
+const DiscordIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="#7289da" aria-hidden="true">
+    <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+  </svg>
+);
+
 // Đăng nhập bằng Google (hỗ trợ gửi mã OTP + Link qua Gmail, hoặc popup Google 1 chạm)
 // GitHub đang tạm ẩn thông qua FEATURES.githubLogin
 export function SocialButtons({
@@ -62,7 +68,7 @@ export function SocialButtons({
   prefillEmail = '',
   remember = true
 }) {
-  const { loginWithProvider, sendGoogleLoginCode, verifyGoogleLogin } = useAuth();
+  const { loginWithProvider, sendGoogleLoginCode, verifyGoogleLogin, startDiscordLogin, completeDiscordLogin } = useAuth();
   const { language } = useLanguage();
   const L = (vi, en) => (language === 'vi' ? vi : en);
 
@@ -71,14 +77,14 @@ export function SocialButtons({
   const [gmail, setGmail] = useState(prefillEmail || '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [discordBusy, setDiscordBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [panelNotice, setPanelNotice] = useState(null); // { type: 'error' | 'success', text }
   const magicCheckedRef = useRef(false);
+  const discordCheckedRef = useRef(false);
 
-  const actionLabel =
-    mode === 'register'
-      ? L('Đăng ký với Google', 'Sign Up With Google')
-      : L('Đăng nhập với Google', 'Login With Google');
+  const googleLabel = mode === 'register' ? L('Google', 'Google') : L('Google', 'Google');
+  const discordLabel = mode === 'register' ? L('Discord', 'Discord') : L('Discord', 'Discord');
 
   // Đồng bộ email nếu người dùng đã nhập ở form chính rồi mới bấm nút Google
   useEffect(() => {
@@ -129,6 +135,54 @@ export function SocialButtons({
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Tự động xử lý callback khi Discord OAuth2 quay về /login?code=...&state=dclogin_...
+  useEffect(() => {
+    if (discordCheckedRef.current || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const dcCode = params.get('code');
+    const dcState = params.get('state');
+    const dcError = params.get('error');
+    if (!dcState || !dcState.startsWith('dclogin_')) return;
+
+    discordCheckedRef.current = true;
+    const cleanUrl = window.location.pathname + window.location.hash;
+    window.history.replaceState({}, document.title, cleanUrl);
+
+    if (dcError) {
+      onError(L('Bạn đã hủy đăng nhập bằng Discord.', 'Discord sign-in was cancelled.'));
+      return;
+    }
+    if (!dcCode) return;
+
+    setDiscordBusy(true);
+    completeDiscordLogin(dcCode, dcState, remember)
+      .then((res) => {
+        onSuccess(res.user);
+      })
+      .catch((err) => {
+        onError(err.message || L('Đăng nhập bằng Discord thất bại.', 'Discord sign-in failed.'));
+      })
+      .finally(() => {
+        setDiscordBusy(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleDiscordLogin() {
+    setDiscordBusy(true);
+    try {
+      const res = await startDiscordLogin();
+      if (res && res.url) {
+        window.location.href = res.url;
+      } else {
+        throw new Error(L('Không nhận được đường dẫn xác thực Discord.', 'Did not receive Discord auth URL.'));
+      }
+    } catch (err) {
+      onError(err.message || L('Không thể kết nối Discord.', 'Could not connect to Discord.'));
+      setDiscordBusy(false);
+    }
+  }
 
   async function handlePopup(name) {
     setBusy(true);
@@ -227,23 +281,23 @@ export function SocialButtons({
 
   return (
     <div className="social-auth-wrap">
-      <div className={`social-grid ${FEATURES.githubLogin ? '' : 'single'}`}>
+      <div className="social-grid">
         <button
           type="button"
           className={`social-rect-btn ${panelOpen ? 'is-open' : ''}`}
           title="Google"
-          aria-label={actionLabel}
+          aria-label={mode === 'register' ? L('Đăng ký với Google', 'Sign Up With Google') : L('Đăng nhập với Google', 'Login With Google')}
           aria-expanded={panelOpen}
-          disabled={disabled || busy}
+          disabled={disabled || busy || discordBusy}
           onClick={toggleGooglePanel}
         >
           <GoogleIcon />
-          <span>{actionLabel}</span>
+          <span>{googleLabel}</span>
           <svg
             className="social-chevron"
             viewBox="0 0 24 24"
-            width="14"
-            height="14"
+            width="13"
+            height="13"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.2"
@@ -255,20 +309,41 @@ export function SocialButtons({
           </svg>
         </button>
 
+        <button
+          type="button"
+          className="social-rect-btn social-rect-discord"
+          title="Discord"
+          aria-label={mode === 'register' ? L('Đăng ký với Discord', 'Sign Up With Discord') : L('Đăng nhập với Discord', 'Login With Discord')}
+          disabled={disabled || busy || discordBusy}
+          onClick={handleDiscordLogin}
+        >
+          <DiscordIcon />
+          <span>{discordBusy ? L('Đang kết nối...', 'Connecting...') : discordLabel}</span>
+        </button>
+
         {FEATURES.githubLogin && (
           <button
             type="button"
             className="social-rect-btn"
             title="GitHub"
             aria-label={mode === 'register' ? 'Sign Up With GitHub' : 'Login With GitHub'}
-            disabled={disabled || busy}
+            disabled={disabled || busy || discordBusy}
             onClick={() => handlePopup('github')}
           >
             <GithubIcon />
-            <span>{mode === 'register' ? 'Sign Up With GitHub' : 'Login With GitHub'}</span>
+            <span>GitHub</span>
           </button>
         )}
       </div>
+
+      {discordBusy && (
+        <div className="google-auth-panel">
+          <div className="google-auth-verifying">
+            <span className="google-auth-spinner" />
+            <span>{L('Đang xác thực tài khoản Discord...', 'Authenticating with Discord...')}</span>
+          </div>
+        </div>
+      )}
 
       {panelOpen && (
         <div className="google-auth-panel">

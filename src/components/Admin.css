@@ -141,3 +141,17 @@ td .adm-tag:first-child { margin-left: 0; }
 .adm-details[open] > summary { margin-bottom: 12px; }
 
 .adm-mediafield { display: grid; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+
+/* ===== Thông tin Discord trong Admin ===== */
+.adm-tag.dc { background: rgba(88, 101, 242, 0.16); color: #a5b4fc; border: 1px solid rgba(88, 101, 242, 0.35); margin-left: 6px; }
+.adm-discord-card { border: 1px solid rgba(88, 101, 242, 0.28); border-radius: 14px; overflow: hidden; background: rgba(16, 17, 24, 0.85); margin-bottom: 16px; }
+.adm-discord-banner { height: 92px; background-size: cover; background-position: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.adm-discord-head { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 12px; margin-top: -28px; }
+.adm-discord-avatar-box { position: relative; width: 60px; height: 60px; flex: none; }
+.adm-discord-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid #101118; background: #181820; display: block; }
+.adm-discord-frame { position: absolute; inset: -6px; width: 72px; height: 72px; pointer-events: none; object-fit: contain; }
+.adm-discord-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-bottom: 2px; }
+.adm-discord-meta strong { font-size: 15px; color: #fff; }
+.adm-discord-meta span { font-size: 12px; color: rgba(255, 255, 255, 0.62); }
+.adm-discord-dl { padding: 4px 16px 12px; margin: 0; }
+.adm-discord-card .adm-profile { margin: 0 14px 14px; }

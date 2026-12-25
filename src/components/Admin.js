@@ -227,7 +227,9 @@ function Users({ call }) {
     const list = data?.users || [];
     if (!k) return list;
     return list.filter((u) =>
-      [u.email, u.uid, u.profile?.username, u.profile?.displayName, u.inviteCode].some((v) => String(v || '').toLowerCase().includes(k))
+      [u.email, u.uid, u.profile?.username, u.profile?.displayName, u.inviteCode, u.discord?.username, u.discord?.id, u.discord?.globalName].some((v) =>
+        String(v || '').toLowerCase().includes(k)
+      )
     );
   }, [data, q]);
 
@@ -237,7 +239,7 @@ function Users({ call }) {
     <section className="adm-card">
       <div className="adm-card-head">
         <h2>Tài khoản đã đăng ký <span className="adm-count">{rows.length}/{data.users.length}</span></h2>
-        <input className="adm-input" placeholder="Tìm email, username, uid, mã mời…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="adm-input" placeholder="Tìm email, username, Discord, uid, mã mời…" value={q} onChange={(e) => setQ(e.target.value)} />
         <button type="button" className="adm-btn ghost" onClick={reload}>Làm mới</button>
       </div>
       <div className="adm-table-wrap">
@@ -253,8 +255,16 @@ function Users({ call }) {
               <tr key={u.uid} onClick={() => setOpenUid(u.uid)}>
                 <td>
                   <div className="adm-user">
-                    {u.profile?.avatar ? <img src={u.profile.avatar} alt="" /> : <i>{(u.email || '?').charAt(0).toUpperCase()}</i>}
-                    <span>{u.email || u.uid}{u.isAdmin && <b className="adm-badge small">ADMIN</b>}</span>
+                    {(u.profile?.avatar || u.discord?.avatarUrl) ? (
+                      <img src={u.profile?.avatar || u.discord?.avatarUrl} alt="" />
+                    ) : (
+                      <i>{(u.email || u.discord?.username || '?').charAt(0).toUpperCase()}</i>
+                    )}
+                    <span>
+                      {u.email || (u.discord?.username ? `discord:@${u.discord.username}` : u.uid)}
+                      {u.isAdmin && <b className="adm-badge small">ADMIN</b>}
+                      {u.discord?.username && <span className="adm-tag dc">@{u.discord.username}</span>}
+                    </span>
                   </div>
                 </td>
                 <td>{u.profile?.username ? `@${u.profile.username}` : <span className="adm-muted">chưa có hồ sơ</span>}{u.profile?.isHidden && <span className="adm-tag">ẩn</span>}</td>
@@ -350,6 +360,61 @@ function UserModal({ uid, call, onClose, onChanged }) {
               </div>
             )}
             {msg && <div className="adm-error">{msg}</div>}
+
+            {data.discord && (
+              <>
+                <h3>Thông tin Discord</h3>
+                <div className="adm-discord-card">
+                  <div
+                    className="adm-discord-banner"
+                    style={{
+                      backgroundColor: data.discord.bannerColor || '#1e1f29',
+                      backgroundImage: data.discord.bannerUrl ? `url(${data.discord.bannerUrl})` : undefined
+                    }}
+                  />
+                  <div className="adm-discord-head">
+                    <div className="adm-discord-avatar-box">
+                      {data.discord.avatarUrl && (
+                        <img src={data.discord.avatarUrl} alt="" className="adm-discord-avatar" />
+                      )}
+                      {data.discord.decorationUrl && (
+                        <img src={data.discord.decorationUrl} alt="" className="adm-discord-frame" />
+                      )}
+                    </div>
+                    <div className="adm-discord-meta">
+                      <strong>{data.discord.globalName || data.discord.username}</strong>
+                      <span className="adm-mono">@{data.discord.username} · ID: {data.discord.id}</span>
+                    </div>
+                  </div>
+                  <dl className="adm-dl adm-discord-dl">
+                    <dt>Discord Email</dt>
+                    <dd>
+                      {data.discord.email || '—'}{' '}
+                      {data.discord.email && (
+                        <span className={`adm-tag ${data.discord.verified ? 'ok' : 'warn'}`}>
+                          {data.discord.verified ? 'verified' : 'unverified'}
+                        </span>
+                      )}
+                    </dd>
+                    <dt>Nitro</dt>
+                    <dd>{({ 0: 'Không', 1: 'Nitro Classic', 2: 'Nitro', 3: 'Nitro Basic' }[data.discord.premiumType] || data.discord.premiumType)}</dd>
+                    <dt>Ngôn ngữ (Locale)</dt><dd>{data.discord.locale || '—'}</dd>
+                    <dt>Bảo mật 2FA</dt><dd>{data.discord.mfaEnabled ? 'Đã bật' : 'Chưa bật'}</dd>
+                    <dt>Public Flags</dt><dd className="adm-mono">{data.discord.publicFlags ?? 0}</dd>
+                    <dt>Banner / Màu</dt>
+                    <dd>{data.discord.bannerUrl ? <a href={data.discord.bannerUrl} target="_blank" rel="noreferrer">Mở ảnh Banner</a> : (data.discord.bannerColor || '—')}</dd>
+                    <dt>Khung Avatar</dt>
+                    <dd>{data.discord.decorationUrl ? <a href={data.discord.decorationUrl} target="_blank" rel="noreferrer">Có khung trang trí</a> : 'Không'}</dd>
+                    <dt>Clan / Tag</dt><dd>{data.discord.clan?.tag || '—'}</dd>
+                    <dt>Liên kết / Đồng bộ</dt><dd>{fmt(data.discord.lastSyncedAt || data.discord.linkedAt)}</dd>
+                  </dl>
+                  <details className="adm-profile">
+                    <summary><span>Xem toàn bộ JSON Discord (@me)</span></summary>
+                    <pre>{JSON.stringify(data.discord, null, 2)}</pre>
+                  </details>
+                </div>
+              </>
+            )}
 
             <h3>Hồ sơ & Premium ({data.profiles.length})</h3>
             {data.profiles.map((p) => (

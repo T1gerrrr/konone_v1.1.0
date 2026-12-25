@@ -178,17 +178,31 @@ async function listAllUsers() {
   return out;
 }
 
-function summarizeUser(u, profiles, inviteByUid) {
+function summarizeUser(u, profiles, inviteByUid, userDocByUid) {
   const mine = profiles.filter((p) => p.userId === u.uid);
   const main = mine[0] || null;
+  const userDoc = (userDocByUid && userDocByUid[u.uid]) || null;
+  const dc = (userDoc && userDoc.discord) || (main && main.discord) || null;
+  const providers = (u.providerData || []).map((p) => p.providerId);
+  if (dc && dc.id && !providers.includes('discord')) providers.push('discord');
   return {
     uid: u.uid,
-    email: u.email || '',
+    email: u.email || (dc && dc.email) || '',
     emailVerified: u.emailVerified,
     disabled: u.disabled,
-    providers: (u.providerData || []).map((p) => p.providerId),
+    providers,
     createdAt: u.metadata.creationTime || null,
     lastSignIn: u.metadata.lastSignInTime || null,
+    discord: dc && dc.id ? {
+      id: dc.id,
+      username: dc.username || '',
+      globalName: dc.globalName || '',
+      avatarUrl: dc.avatarUrl || '',
+      bannerUrl: dc.bannerUrl || '',
+      decorationUrl: dc.decorationUrl || '',
+      email: dc.email || null,
+      premiumType: dc.premiumType || 0
+    } : null,
     profile: main && {
       id: main.id,
       username: main.username || '',
@@ -329,10 +343,17 @@ module.exports = async function handler(req, res) {
       }
 
       case 'users': {
-        const [users, profiles, codes] = await Promise.all([listAllUsers(), loadProfiles(db), loadInviteCodes(db)]);
+        const [users, profiles, codes, userDocsSnap] = await Promise.all([
+          listAllUsers(),
+          loadProfiles(db),
+          loadInviteCodes(db),
+          db.collection('users').limit(5000).get()
+        ]);
         const inviteByUid = {};
         codes.forEach((c) => { if (c.uid) inviteByUid[c.uid] = { code: c.code, uses: c.uses || 0 }; });
-        const rows = users.map((u) => summarizeUser(u, profiles, inviteByUid));
+        const userDocByUid = {};
+        userDocsSnap.docs.forEach((d) => { userDocByUid[d.id] = d.data(); });
+        const rows = users.map((u) => summarizeUser(u, profiles, inviteByUid, userDocByUid));
         rows.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
         return res.status(200).json({ users: rows });
       }
@@ -341,12 +362,19 @@ module.exports = async function handler(req, res) {
         const uid = String(body.uid || '');
         if (!uid) return fail(res, 400, 'Thiếu uid.', 'admin/bad-request');
         const user = await adminAuth().getUser(uid);
-        const [profiles, codes, redemption, claims] = await Promise.all([
+        const [profiles, codes, redemption, claims, userDocSnap] = await Promise.all([
           db.collection('profiles').where('userId', '==', uid).get(),
           db.collection('inviteCodes').where('uid', '==', uid).get(),
           db.collection('inviteRedemptions').doc(uid).get(),
-          db.collection('inviteClaims').where('uid', '==', uid).get()
+          db.collection('inviteClaims').where('uid', '==', uid).get(),
+          db.collection('users').doc(uid).get()
         ]);
+        const profileList = profiles.docs.map((d) => ({ id: d.id, ...plain(d.data()) }));
+        const userDoc = userDocSnap.exists ? plain(userDocSnap.data()) : null;
+        const discordInfo =
+          (userDoc && userDoc.discord) ||
+          (profileList.find((p) => p.discord && p.discord.id) || {}).discord ||
+          null;
         return res.status(200).json({
           auth: {
             uid: user.uid,
@@ -361,7 +389,8 @@ module.exports = async function handler(req, res) {
             createdAt: user.metadata.creationTime || null,
             lastSignIn: user.metadata.lastSignInTime || null
           },
-          profiles: profiles.docs.map((d) => ({ id: d.id, ...plain(d.data()) })),
+          discord: discordInfo,
+          profiles: profileList,
           inviteCodes: codes.docs.map((d) => ({ code: d.id, ...plain(d.data()) })),
           redeemed: redemption.exists ? plain(redemption.data()) : null,
           claims: claims.docs.map((d) => ({ id: d.id, ...plain(d.data()) }))

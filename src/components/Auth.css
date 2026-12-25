@@ -1594,6 +1594,19 @@
   opacity: 1;
 }
 
+.social-rect-discord {
+  background:
+    linear-gradient(#171720, #171720) padding-box,
+    linear-gradient(120deg, rgba(88, 101, 242, 0.72), rgba(129, 140, 248, 0.52)) border-box;
+}
+
+.social-rect-discord:hover:not(:disabled) {
+  background:
+    linear-gradient(#1e1f2e, #1e1f2e) padding-box,
+    linear-gradient(120deg, #5865f2, #818cf8) border-box;
+  box-shadow: 0 8px 20px rgba(88, 101, 242, 0.24);
+}
+
 .google-auth-panel {
   margin-top: 10px;
   padding: 14px;

@@ -511,12 +511,14 @@ export default function ProfileEditor() {
         if (!dc) return;
         setDiscordProfile(dc);
         setFormData((prev) => {
-          const isDc = typeof prev.avatar === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(prev.avatar);
-          if (prev.avatar && !isDc) customAvatarRef.current = prev.avatar;
+          const isDc = (u) => typeof u === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(u);
+          if (prev.avatar && !isDc(prev.avatar)) customAvatarRef.current = prev.avatar;
           return {
             ...prev,
             avatar: dc.avatarUrl || prev.avatar,
-            avatarFrame: dc.decorationUrl || prev.avatarFrame
+            avatarFrame: dc.decorationUrl || prev.avatarFrame,
+            coverImage: dc.bannerUrl && (!prev.coverImage || isDc(prev.coverImage)) ? dc.bannerUrl : prev.coverImage,
+            backgroundImage: dc.bannerUrl && (!prev.backgroundImage || isDc(prev.backgroundImage)) ? dc.bannerUrl : prev.backgroundImage
           };
         });
         setOtherSettings((prev) => ({
@@ -526,8 +528,8 @@ export default function ProfileEditor() {
         }));
         notifySuccess(
           L(
-            `Đã liên kết Discord (@${dc.username}) và đồng bộ ảnh đại diện!`,
-            `Linked Discord (@${dc.username}) and synced your avatar!`
+            `Đã liên kết Discord (@${dc.username}) và đồng bộ avatar${dc.bannerUrl ? ', banner' : ''}${dc.decorationUrl ? ', khung' : ''}!`,
+            `Linked Discord (@${dc.username}) and synced avatar${dc.bannerUrl ? ', banner' : ''}${dc.decorationUrl ? ', frame' : ''}!`
           )
         );
       })

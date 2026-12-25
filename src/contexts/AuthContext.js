@@ -185,6 +185,43 @@ export function AuthProvider({ children }) {
     return callApi(user, '/api/premium-code', { code });
   }
 
+  // Bắt đầu đăng nhập / đăng ký bằng Discord OAuth2 (không cần đăng nhập trước)
+  async function startDiscordLogin() {
+    const res = await fetch('/api/discord-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'login-start',
+        origin: typeof window !== 'undefined' ? window.location.origin : ''
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) {
+      const err = new Error(data.error || 'Không thể kết nối Discord');
+      err.code = data.code || `http/${res.status}`;
+      throw err;
+    }
+    return data;
+  }
+
+  // Hoàn tất đăng nhập bằng Discord OAuth2 (đổi code lấy customToken & đăng nhập Firebase Auth)
+  async function completeDiscordLogin(code, state, remember = true) {
+    const res = await fetch('/api/discord-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login-exchange', code, state }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.customToken) {
+      const err = new Error(data.error || 'Đăng nhập bằng Discord thất bại');
+      err.code = data.code || `http/${res.status}`;
+      throw err;
+    }
+    await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+    const cred = await signInWithCustomToken(auth, data.customToken);
+    return { user: cred.user, discord: data.discord, isNewProfile: data.isNewProfile, username: data.username };
+  }
+
   // Liên kết Discord chính chủ qua OAuth2 để đồng bộ avatar & khung trang trí (api/discord-auth.js)
   async function startDiscordLink() {
     const user = auth.currentUser;
@@ -246,6 +283,8 @@ export function AuthProvider({ children }) {
     redeemInviteCode,
     claimInviteReward,
     redeemPremiumCode,
+    startDiscordLogin,
+    completeDiscordLogin,
     startDiscordLink,
     completeDiscordLink,
     unlinkDiscord,
