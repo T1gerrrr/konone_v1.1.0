@@ -96,14 +96,14 @@ export default function SiteHeader() {
               aria-expanded={userOpen}
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-              <span>Dashboard</span>
+              <span>{L('Bảng điều khiển', 'Dashboard')}</span>
               <svg className="site-header-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
             </button>
             {userOpen && (
               <ul className="site-header-menu site-header-menu--user" role="menu">
                 <li role="none">
                   <button type="button" role="menuitem" className="site-header-option" onClick={() => { setUserOpen(false); navigate('/dashboard'); }}>
-                    Dashboard
+                    {L('Bảng điều khiển', 'Dashboard')}
                   </button>
                 </li>
                 <li role="none">
@@ -117,18 +117,23 @@ export default function SiteHeader() {
                       else navigate('/dashboard');
                     }}
                   >
-                    My Page
+                    {L('Trang của tôi', 'My Page')}
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" role="menuitem" className="site-header-option" onClick={() => { setUserOpen(false); navigate('/invite'); }}>
+                    {L('Mã mời', 'Invite Code')}
                   </button>
                 </li>
                 <li role="none">
                   <button type="button" role="menuitem" className="site-header-option" onClick={() => { setUserOpen(false); navigate('/dashboard?section=account'); }}>
-                    Account
+                    {L('Tài khoản', 'Account')}
                   </button>
                 </li>
                 <li className="site-header-menu-sep" role="separator" />
                 <li role="none">
                   <button type="button" role="menuitem" className="site-header-option danger" onClick={handleLogout}>
-                    Logout
+                    {L('Đăng xuất', 'Log out')}
                   </button>
                 </li>
               </ul>

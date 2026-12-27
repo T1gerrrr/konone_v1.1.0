@@ -63,7 +63,7 @@ export default function Home() {
           {currentUser ? (
             <div className="home-actions">
               <Link to="/dashboard" className="home-btn home-btn--primary">
-                Dashboard
+                {L('Bảng điều khiển', 'Dashboard')}
               </Link>
               <Link to="/premium" className="home-btn home-btn--ghost">
                 {L('Xem gói', 'View plans')}
