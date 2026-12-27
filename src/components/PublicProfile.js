@@ -98,6 +98,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const [volume, setVolume] = useState(50);
   const [showVolumeControl, setShowVolumeControl] = useState(false);
   const [showEnterOverlay, setShowEnterOverlay] = useState(!previewProfile);
+  const [enterMounted, setEnterMounted] = useState(!previewProfile);
   const [audioTrackTitle, setAudioTrackTitle] = useState('');
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -105,6 +106,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const [syncedAccent, setSyncedAccent] = useState(null);
   const viewCountUpdated = useRef(false);
   const tiltRef = useRef(null);
+  const profileRootRef = useRef(null);
+  const introPlayedRef = useRef(false);
 
   // Tự động trích xuất màu chủ đạo từ avatar hoặc banner để đồng bộ các icon/thanh điều khiển góc dưới
   const accentAvatar = profile?.avatar || '';
@@ -171,6 +174,90 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       gsap.set(el, { clearProps: 'transform,transformPerspective,transformOrigin,--tilt-px,--tilt-py' });
     };
   }, [tiltEnabled, profile?.layout]);
+
+  // Gỡ lớp overlay Enter mượt sau khi hiệu ứng mờ dần kết thúc (440ms)
+  useEffect(() => {
+    if (showEnterOverlay || !enterMounted) return undefined;
+    const t = setTimeout(() => setEnterMounted(false), 440);
+    return () => clearTimeout(t);
+  }, [showEnterOverlay, enterMounted]);
+
+  // Hiệu ứng mở màn GSAP tuần tự (Avatar -> Tên + Tag -> Huy hiệu/Bio -> Icon mạng xã hội -> Nhạc/Góc dưới) khi bấm Enter
+  useEffect(() => {
+    if (isPreview || showEnterOverlay || loading || !profile || introPlayedRef.current) return undefined;
+    const root = profileRootRef.current;
+    if (!root) return undefined;
+    introPlayedRef.current = true;
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
+
+    const q = (sel) => Array.from(root.querySelectorAll(sel));
+    const card = q('.guns-basic-card, .web-hero-inner');
+    const avatar = q('.guns-basic-avatar-wrap, .web-hero-avatar-box');
+    const nameRow = q('.guns-basic-name-row, .web-hero-title-row');
+    const meta = q('.guns-basic-badges-pill, .guns-basic-bio, .web-hero-tagline');
+    const socials = q('.guns-basic-socials-row .social-icon, .web-hero-socials .social-icon, .guns-outside-socials-row .social-icon');
+    const extras = q('.gp-card, .guns-audio-player-box, .profile-views-bottom-left, .music-controls, .web-scroll-down-cta');
+
+    const allTargets = [...card, ...avatar, ...nameRow, ...meta, ...socials, ...extras];
+    if (!allTargets.length) return undefined;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        onComplete: () => {
+          gsap.set(allTargets, { clearProps: 'opacity,filter,transform' });
+        }
+      });
+
+      if (card.length) {
+        tl.fromTo(card, { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.52 }, 0.04);
+      }
+      if (avatar.length) {
+        tl.fromTo(
+          avatar,
+          { opacity: 0, y: 22, scale: 0.7, filter: 'blur(12px)' },
+          { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.62, ease: 'back.out(1.65)' },
+          0.12
+        );
+      }
+      if (nameRow.length) {
+        tl.fromTo(
+          nameRow,
+          { opacity: 0, y: 18, filter: 'blur(10px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.52 },
+          0.25
+        );
+      }
+      if (meta.length) {
+        tl.fromTo(
+          meta,
+          { opacity: 0, y: 14, filter: 'blur(6px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.44, stagger: 0.09 },
+          0.36
+        );
+      }
+      if (socials.length) {
+        tl.fromTo(
+          socials,
+          { opacity: 0, y: 16, scale: 0.72 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.055, ease: 'back.out(1.8)' },
+          0.48
+        );
+      }
+      if (extras.length) {
+        tl.fromTo(
+          extras,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.46, stagger: 0.07 },
+          0.56
+        );
+      }
+    }, root);
+
+    return () => ctx.revert();
+  }, [isPreview, showEnterOverlay, loading, profile]);
 
   // Ẩn toàn bộ thanh cuộn khi đang ở trang hồ sơ public
   useEffect(() => {
@@ -1035,7 +1122,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
 
   return (
     <div
-      className={`public-profile ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''}`.trim()}
+      ref={profileRootRef}
+      className={`public-profile ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''} ${showEnterOverlay && !isPreview ? 'is-awaiting-enter' : ''}`.trim()}
       style={{
         backgroundImage: profile.backgroundImage ? `url(${profile.backgroundImage})` : 'none',
         backgroundSize: 'cover',
@@ -1098,19 +1186,32 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       {/* Effects */}
       {renderEffect()}
 
-      {/* Enter Overlay */}
-      {showEnterOverlay && !loading && profile && (
-        <div className="enter-overlay">
+      {/* Enter Overlay — tối giản chỉ hiển thị chữ theo đúng font Display Name của hồ sơ */}
+      {enterMounted && !loading && profile && (
+        <div
+          className={`enter-overlay ${showEnterOverlay ? '' : 'is-leaving'}`}
+          role="button"
+          tabIndex={0}
+          aria-label={L('Nhấn để vào', 'Click to enter')}
+          onClick={handleEnter}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleEnter();
+            }
+          }}
+        >
           <div className="enter-overlay-content">
-            <button
-              className="enter-button"
-              onClick={handleEnter}
+            <span
+              className="enter-text-only"
+              style={{
+                fontFamily: profile.textFontFamily || 'inherit',
+                color: effectiveTextColor || '#ffffff',
+                textShadow: `0 0 22px ${(effectiveTextColor || '#ffffff')}66`
+              }}
             >
-              <span className="enter-text">{L("Nhấn để vào", "Click to enter")}</span>
-              {/* <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="enter-icon">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg> */}
-            </button>
+              {L('nhấn để vào...', 'click to enter...')}
+            </span>
           </div>
         </div>
       )}
