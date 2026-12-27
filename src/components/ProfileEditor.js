@@ -34,6 +34,8 @@ import SlideCommit from './SlideCommit';
 import { musicBoxSyncStyle } from '../utils/color';
 import GamePresence from './GamePresence';
 import LiveDemoPanel from './LiveDemoPanel';
+import { ONEKO_PETS, OnekoPetIcon, normalizeOnekoVariant } from './OnekoPet';
+import { DiscordTagBadgeIcon, resolveDiscordClan } from '../utils/discordTag';
 import { GAME_PRESETS, isHttpUrl } from '../constants/games';
 import { ABOUT_ROLES, ABOUT_TAGS_BY_ROLE, ABOUT_TIMEZONES, resolveAboutTag, tagIconUrl } from '../constants/aboutTags';
 import { notifyError, notifySuccess, confirmDialog } from '../notify/notify';
@@ -249,6 +251,7 @@ export default function ProfileEditor() {
     avatar: '',
     avatarFrame: '',
     discordTag: '',
+    discordTagIcon: '',
     onekoVariant: 'bunny',
     usernameEffect: 'none',
     coverImage: '',
@@ -339,7 +342,8 @@ export default function ProfileEditor() {
             avatar: profileData.avatar || '',
             avatarFrame: profileData.avatarFrame || '',
             discordTag: profileData.discordTag || '',
-            onekoVariant: profileData.onekoVariant === 'cat' ? 'cat' : 'bunny',
+            discordTagIcon: profileData.discordTagIcon || '',
+            onekoVariant: normalizeOnekoVariant(profileData.onekoVariant),
             usernameEffect: profileData.usernameEffect || 'none',
             coverImage: profileData.coverImage || '',
             backgroundImage: profileData.backgroundImage || '',
@@ -732,8 +736,9 @@ export default function ProfileEditor() {
         website: String(formData.website || ''),
         avatar: String(formData.avatar || ''),
         avatarFrame: otherSettings.discordAvatarDecoration ? String(formData.avatarFrame || '') : '',
-        discordTag: String(formData.discordTag || '').trim().slice(0, 8),
-        onekoVariant: formData.onekoVariant === 'cat' ? 'cat' : 'bunny',
+        discordTag: String(resolveDiscordClan(discordProfile)?.tag || '').trim().slice(0, 8),
+        discordTagIcon: '',
+        onekoVariant: normalizeOnekoVariant(formData.onekoVariant),
         usernameEffect: String(formData.usernameEffect || 'none'),
         coverImage: String(formData.coverImage || ''),
         backgroundImage: String(formData.backgroundImage || ''),
@@ -989,6 +994,10 @@ export default function ProfileEditor() {
     setIconColor(s.iconColor);
     setTextFontFamily(s.textFontFamily);
     if (s.glowSettings) setGlowSettings(s.glowSettings);
+    setOtherSettings((prev) => ({
+      ...prev,
+      transparentCard: Boolean(s.transparentCard)
+    }));
     setFormData((prev) => ({
       ...prev,
       cardColor: s.cardColor,
@@ -997,6 +1006,7 @@ export default function ProfileEditor() {
       gradientTo: s.gradientTo,
       musicAccentColor: s.musicAccentColor,
       usernameEffect: s.usernameEffect || 'none',
+      ...(s.cursorIcon !== undefined ? { cursorIcon: s.cursorIcon } : {}),
       effect: isPremium ? (s.effect || 'none') : 'none'
     }));
     notifySuccess(
@@ -2471,10 +2481,12 @@ export default function ProfileEditor() {
                             className={`guns-switch ${otherSettings.showDiscordTag ? 'on' : ''}`}
                             onClick={() => {
                               const next = !otherSettings.showDiscordTag;
-                              const dcClanTag = discordProfile?.clan?.tag ? String(discordProfile.clan.tag).trim().slice(0, 8) : '';
-                              if (next && !formData.discordTag && dcClanTag) {
-                                setFormData((prev) => ({ ...prev, discordTag: dcClanTag }));
+                              const dcClanTag = String(resolveDiscordClan(discordProfile)?.tag || '').trim().slice(0, 8);
+                              if (next && !discordProfile) {
+                                handleConnectDiscord();
+                                return;
                               }
+                              setFormData((prev) => ({ ...prev, discordTag: dcClanTag, discordTagIcon: '' }));
                               setOtherSettings((prev) => ({ ...prev, showDiscordTag: next }));
                             }}
                           >
@@ -2522,9 +2534,20 @@ export default function ProfileEditor() {
                         </div>
 
                         <div className="other-toggle-item">
-                          <label>
-                            {L("Thú cưng theo chuột (Oneko)", "Oneko Cursor Pet")}{' '}
+                          <label className="oneko-toggle-label">
+                            <span>{L("Thú cưng theo chuột (Oneko)", "Oneko Cursor Pet")}</span>
                             <DiamondIcon className="pro-diamond" />
+                            <span className="oneko-inline-preview" aria-hidden="true">
+                              {ONEKO_PETS.map((pet) => (
+                                <span
+                                  key={pet.id}
+                                  className={`oneko-mini-ico ${normalizeOnekoVariant(formData.onekoVariant) === pet.id ? 'is-selected' : ''}`}
+                                  title={L(pet.nameVi, pet.nameEn)}
+                                >
+                                  <OnekoPetIcon variant={pet.id} size={18} />
+                                </span>
+                              ))}
+                            </span>
                           </label>
                           <button
                             type="button"
@@ -2551,65 +2574,75 @@ export default function ProfileEditor() {
                             {L('Chọn thú cưng di chuyển theo chuột:', 'Choose cursor pet:')}
                           </span>
                           <div className="oneko-picker-pills">
-                            <button
-                              type="button"
-                              className={`oneko-pill-btn ${formData.onekoVariant !== 'cat' ? 'active' : ''}`}
-                              onClick={() => setFormData((prev) => ({ ...prev, onekoVariant: 'bunny' }))}
-                            >
-                              {L('Thỏ Pixel', 'Pixel Bunny')}
-                            </button>
-                            <button
-                              type="button"
-                              className={`oneko-pill-btn ${formData.onekoVariant === 'cat' ? 'active' : ''}`}
-                              onClick={() => setFormData((prev) => ({ ...prev, onekoVariant: 'cat' }))}
-                            >
-                              {L('Mèo Oneko', 'Oneko Cat')}
-                            </button>
+                            {ONEKO_PETS.map((pet) => {
+                              const active = normalizeOnekoVariant(formData.onekoVariant) === pet.id;
+                              return (
+                                <button
+                                  key={pet.id}
+                                  type="button"
+                                  className={`oneko-pill-btn ${active ? 'active' : ''}`}
+                                  onClick={() => setFormData((prev) => ({ ...prev, onekoVariant: pet.id }))}
+                                >
+                                  <OnekoPetIcon variant={pet.id} size={22} />
+                                  <span>{L(pet.nameVi, pet.nameEn)}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       )}
 
-                      {otherSettings.showDiscordTag && (
-                        <div className="discord-tag-editor-row">
-                          <div className="custom-dark-field" style={{ flex: 1 }}>
-                            <label htmlFor="discord-tag-input">
-                              {L('Tag Discord (hiển thị kế bên tên người dùng)', 'Discord Tag (shown next to your name)')}
-                            </label>
-                            <div className="dark-input-box">
-                              <input
-                                id="discord-tag-input"
-                                type="text"
-                                name="discordTag"
-                                maxLength={8}
-                                value={formData.discordTag || ''}
-                                onChange={handleChange}
-                                placeholder={discordProfile?.clan?.tag || 'VD: KON, DEV, VIP'}
-                              />
+                      {otherSettings.showDiscordTag && (() => {
+                        const syncedTag = String(resolveDiscordClan(discordProfile)?.tag || '').trim().slice(0, 8);
+                        return (
+                          <div className="discord-tag-editor-row">
+                            <div className="custom-dark-field" style={{ flex: 1 }}>
+                              <label>
+                                {L('Tag Discord (tự đồng bộ từ Discord, không thể chỉnh sửa)', 'Discord Tag (auto-synced from Discord, read-only)')}
+                              </label>
+                              <div className="dark-input-box" style={{ opacity: 0.72, cursor: 'not-allowed' }}>
+                                <input
+                                  id="discord-tag-input"
+                                  type="text"
+                                  value={syncedTag || L('Chưa có Server Tag trên Discord', 'No Server Tag on Discord')}
+                                  readOnly
+                                  disabled
+                                />
+                              </div>
                             </div>
-                          </div>
 
-                          <div className="discord-tag-preview-wrap">
-                            <span className="discord-tag-preview-label">{L('Xem trước', 'Preview')}</span>
-                            <div className="discord-tag-preview-line">
-                              <span className="discord-tag-preview-name">{formData.displayName || formData.username || 'KonOne'}</span>
-                              <span className="discord-name-tag">
-                                {discordProfile?.clan?.identity_guild_id && discordProfile?.clan?.badge ? (
-                                  <img
-                                    src={`https://cdn.discordapp.com/clan-badges/${discordProfile.clan.identity_guild_id}/${discordProfile.clan.badge}.png?size=32`}
-                                    alt=""
-                                    className="discord-name-tag-ico"
-                                  />
+                            <div className="discord-tag-preview-wrap">
+                              <span className="discord-tag-preview-label">{L('Xem trước', 'Preview')}</span>
+                              <div className="discord-tag-preview-line">
+                                <span className="discord-tag-preview-name">{formData.displayName || formData.username || 'KonOne'}</span>
+                                {syncedTag ? (
+                                  <span className="discord-name-tag">
+                                    <DiscordTagBadgeIcon discord={discordProfile} size={14} />
+                                    <span>{syncedTag}</span>
+                                  </span>
                                 ) : (
-                                  <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-                                    <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
-                                  </svg>
+                                  <span className="bg-modal-note" style={{ margin: 0 }}>
+                                    {L('Chưa gắn tag', 'No tag')}
+                                  </span>
                                 )}
-                                <span>{(formData.discordTag || discordProfile?.clan?.tag || 'TAG').trim()}</span>
-                              </span>
+                              </div>
+                              <div style={{ marginTop: 6 }}>
+                                <button
+                                  type="button"
+                                  className="oneko-pill-btn"
+                                  style={{ height: 28, padding: '0 10px', fontSize: 11.5 }}
+                                  disabled={Boolean(discordBusy)}
+                                  onClick={handleConnectDiscord}
+                                >
+                                  {discordProfile
+                                    ? L('Đồng bộ lại từ Discord', 'Resync from Discord')
+                                    : L('Liên kết Discord', 'Link Discord')}
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   </section>
 

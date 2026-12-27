@@ -75,6 +75,19 @@ function buildDiscordBannerUrl(u) {
   return `https://cdn.discordapp.com/banners/${u.id}/${u.banner}.${ext}?size=1024`;
 }
 
+function pickDiscordClan(u) {
+  const list = [u.primary_guild, u.clan].filter((c) => c && typeof c === 'object');
+  const withBadge = list.find((c) => c.identity_guild_id && c.badge);
+  if (withBadge) return withBadge;
+  const withTag = list.find((c) => c.tag && String(c.tag).trim());
+  return withTag || list[0] || null;
+}
+
+function buildDiscordClanBadgeUrl(clan) {
+  if (!clan || !clan.identity_guild_id || !clan.badge) return '';
+  return `https://cdn.discordapp.com/guild-tag-badges/${clan.identity_guild_id}/${clan.badge}.png?size=64`;
+}
+
 function isDiscordCdnUrl(url) {
   return typeof url === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(url);
 }
@@ -101,7 +114,9 @@ function buildFullDiscordProfile(me, nowIso) {
     bannerUrl: buildDiscordBannerUrl(me),
     avatarDecorationData: me.avatar_decoration_data || null,
     decorationUrl: buildDiscordDecorationUrl(me),
-    clan: me.clan || me.primary_guild || null,
+    clan: pickDiscordClan(me),
+    primaryGuild: me.primary_guild || null,
+    clanBadgeUrl: buildDiscordClanBadgeUrl(pickDiscordClan(me)),
     raw: me,
     linkedAt: nowIso,
     lastSyncedAt: nowIso

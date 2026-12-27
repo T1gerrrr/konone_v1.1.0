@@ -24,7 +24,8 @@ import WakeSlider from './WakeSlider';
 import SplashCursor from './SplashCursor';
 import BlobCursor from './BlobCursor';
 import CursorFx from './CursorFx';
-import OnekoPet from './OnekoPet';
+import OnekoPet, { normalizeOnekoVariant } from './OnekoPet';
+import { DiscordTagBadgeIcon, resolveDiscordClan } from '../utils/discordTag';
 import { isDirectVideoUrl, isDirectMediaUrl, trackNameFromUrl } from '../utils/video';
 import { NameEffectText, TypeText } from './ProfileTextFx';
 import { dateKey } from '../utils/dateKey';
@@ -1137,7 +1138,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   };
 
   // Chủ hồ sơ đang xem trang của chính mình (chỉ chủ mới thấy gợi ý trang trí trống)
-  const isBasicOwner = !isPreview && Boolean(currentUser && profile?.userId && currentUser.uid === profile.userId);
+  const isBasicOwner = !isPreview && isOwner;
   const isBasicLayout = !profile.layout || profile.layout === 'card';
   const hasAnySocialLinks =
     Object.values(profile.socialLinks || {}).some((v) => Boolean(v && String(v).trim())) ||
@@ -1151,7 +1152,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const hasCustomCardStyle =
     Number(profile.profileOpacity || 0) > 0 ||
     Number(profile.profileBlur || 0) > 0 ||
-    Boolean(profile.profileGradient);
+    Boolean(profile.profileGradient) ||
+    Boolean(profile.otherSettings?.transparentCard);
 
   const basicCardInlineStyle = (() => {
     if (!hasCustomCardStyle) {
@@ -1380,7 +1382,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       )}
 
       {!isPreview && profile.otherSettings?.onekoEnabled && (
-        <OnekoPet variant={profile.onekoVariant === 'cat' ? 'cat' : 'bunny'} />
+        <OnekoPet variant={normalizeOnekoVariant(profile.onekoVariant)} />
       )}
 
       {youtubeVideoId && profile.otherSettings?.volumeControl !== false && (() => {
@@ -1515,22 +1517,12 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                     />
                   </h1>
                   {profile.otherSettings?.showDiscordTag && (() => {
-                    const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
-                    const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
+                    const dcClan = resolveDiscordClan(profile.discord);
+                    const tagText = String(dcClan?.tag || '').trim().slice(0, 8);
                     if (!tagText) return null;
-                    const badgeUrl =
-                      dcClan?.identity_guild_id && dcClan?.badge
-                        ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
-                        : '';
                     return (
                       <span className="discord-name-tag" title={`Discord Tag: ${tagText}`}>
-                        {badgeUrl ? (
-                          <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
-                        ) : (
-                          <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-                            <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
-                          </svg>
-                        )}
+                        <DiscordTagBadgeIcon discord={profile.discord} size={14} />
                         <span>{tagText}</span>
                       </span>
                     );
@@ -1738,7 +1730,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                           try {
                             window.youtubePlayer?.seekTo(0, true);
                             setAudioCurrentTime(0);
-                          } catch {}
+                          } catch { }
                         }}
                       >
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -1954,22 +1946,12 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                     </h1>
 
                     {profile.otherSettings?.showDiscordTag && (() => {
-                      const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
-                      const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
+                      const dcClan = resolveDiscordClan(profile.discord);
+                      const tagText = String(dcClan?.tag || '').trim().slice(0, 8);
                       if (!tagText) return null;
-                      const badgeUrl =
-                        dcClan?.identity_guild_id && dcClan?.badge
-                          ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
-                          : '';
                       return (
                         <span className="discord-name-tag web-discord-tag" title={`Discord Tag: ${tagText}`}>
-                          {badgeUrl ? (
-                            <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
-                          ) : (
-                            <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-                              <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
-                            </svg>
-                          )}
+                          <DiscordTagBadgeIcon discord={profile.discord} size={14} />
                           <span>{tagText}</span>
                         </span>
                       );
