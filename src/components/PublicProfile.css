@@ -2427,3 +2427,37 @@ body.pp-hide-scrollbar::-webkit-scrollbar,
   color: #93a4ff;
   flex: none;
 }
+
+/* ===== Hiệu ứng nghiêng 3D Parallax theo chuột (GSAP, không làm mất backdrop-filter) ===== */
+.is-tilt-3d {
+  --tilt-px: 0;
+  --tilt-py: 0;
+  will-change: transform;
+}
+
+.is-tilt-3d.profile-card-3d:hover {
+  animation: none;
+}
+
+.is-tilt-3d .guns-basic-avatar-wrap,
+.is-tilt-3d .web-hero-avatar-box {
+  transform: translate3d(calc(var(--tilt-px) * 1.15px), calc(var(--tilt-py) * 1.15px), 0);
+  will-change: transform;
+}
+
+.is-tilt-3d .guns-basic-name-row,
+.is-tilt-3d .web-hero-title-row {
+  transform: translate3d(calc(var(--tilt-px) * 0.8px), calc(var(--tilt-py) * 0.8px), 0);
+  will-change: transform;
+}
+
+.is-tilt-3d .guns-basic-badges-pill,
+.is-tilt-3d .guns-basic-bio,
+.is-tilt-3d .web-hero-tagline {
+  transform: translate3d(calc(var(--tilt-px) * 0.5px), calc(var(--tilt-py) * 0.5px), 0);
+}
+
+.is-tilt-3d .guns-basic-socials-row,
+.is-tilt-3d .web-hero-socials {
+  transform: translate3d(calc(var(--tilt-px) * 0.65px), calc(var(--tilt-py) * 0.65px), 0);
+}

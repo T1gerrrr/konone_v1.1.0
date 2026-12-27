@@ -155,6 +155,7 @@ export default function ProfileEditor() {
     discordAvatarDecoration: true,
     showDiscordTag: false,
     onekoEnabled: false,
+    tilt3D: true, // Hiệu ứng nghiêng 3D nhẹ theo chuột — mặc định bật
     avatarBorder: false, // Viền avatar — mặc định tắt
     showLinks: true // Hiển thị liên kết (mạng xã hội & link riêng) trên hồ sơ
   });
@@ -2377,6 +2378,19 @@ export default function ProfileEditor() {
                             aria-checked={otherSettings.showLinks !== false}
                             className={`guns-switch ${otherSettings.showLinks !== false ? 'on' : ''}`}
                             onClick={() => setOtherSettings((prev) => ({ ...prev, showLinks: prev.showLinks === false }))}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Hiệu ứng nghiêng 3D theo chuột", "3D Mouse Tilt")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otherSettings.tilt3D !== false}
+                            className={`guns-switch ${otherSettings.tilt3D !== false ? 'on' : ''}`}
+                            onClick={() => setOtherSettings((prev) => ({ ...prev, tilt3D: prev.tilt3D === false }))}
                           >
                             <span className="switch-knob" />
                           </button>

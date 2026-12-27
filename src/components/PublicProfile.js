@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import gsap from 'gsap';
 import { useParams, Link } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, updateDoc, increment } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -103,6 +104,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const [scrolled, setScrolled] = useState(false);
   const [syncedAccent, setSyncedAccent] = useState(null);
   const viewCountUpdated = useRef(false);
+  const tiltRef = useRef(null);
 
   // Tự động trích xuất màu chủ đạo từ avatar hoặc banner để đồng bộ các icon/thanh điều khiển góc dưới
   const accentAvatar = profile?.avatar || '';
@@ -122,6 +124,53 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       cancelled = true;
     };
   }, [accentAvatar, accentCover, accentBg]);
+
+  // Hiệu ứng nghiêng 3D nhẹ theo con trỏ chuột (GSAP) cho thẻ Basic & Hero WEB — mặc định bật, có thể tắt trong cài đặt
+  const tiltEnabled = !isPreview && profile?.otherSettings?.tilt3D !== false && profile?.layout !== 'lanyard';
+  useEffect(() => {
+    const el = tiltRef.current;
+    if (!tiltEnabled || !el || typeof window === 'undefined') return undefined;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (reduced || coarse) return undefined;
+
+    const isWeb = profile?.layout === 'web';
+    const maxDeg = isWeb ? 5.5 : 7.5; // Nghiêng nhẹ, mượt và sang
+    const maxShift = isWeb ? 7 : 8;
+
+    gsap.set(el, { transformPerspective: 1000, transformOrigin: 'center center' });
+    const rotX = gsap.quickTo(el, 'rotationX', { duration: 0.45, ease: 'power3.out' });
+    const rotY = gsap.quickTo(el, 'rotationY', { duration: 0.45, ease: 'power3.out' });
+    const pxTo = gsap.quickTo(el, '--tilt-px', { duration: 0.45, ease: 'power3.out' });
+    const pyTo = gsap.quickTo(el, '--tilt-py', { duration: 0.45, ease: 'power3.out' });
+
+    const onMove = (e) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      rotY(nx * maxDeg);
+      rotX(-ny * maxDeg);
+      pxTo(nx * maxShift);
+      pyTo(ny * maxShift);
+    };
+
+    const onReset = () => {
+      rotX(0);
+      rotY(0);
+      pxTo(0);
+      pyTo(0);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onReset);
+    window.addEventListener('blur', onReset);
+
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onReset);
+      window.removeEventListener('blur', onReset);
+      gsap.set(el, { clearProps: 'transform,transformPerspective,transformOrigin,--tilt-px,--tilt-py' });
+    };
+  }, [tiltEnabled, profile?.layout]);
 
   // Ẩn toàn bộ thanh cuộn khi đang ở trang hồ sơ public
   useEffect(() => {
@@ -1254,7 +1303,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         {/* Standard Basic Layout (guns.lol style matching user screenshots) */}
         {(!profile.layout || profile.layout === 'card') && (
           <div
-            className={`profile-card-3d guns-basic-card${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
+            ref={tiltRef}
+            className={`profile-card-3d guns-basic-card${tiltEnabled ? ' is-tilt-3d' : ''}${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
             style={{
               borderColor:
                 (profile.profileOpacity ?? 0) <= 5
@@ -1581,7 +1631,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
 
             {/* PHẦN 1: HERO TRÊN ĐẦU GIỐNG ẢNH MONKEDEV */}
             <section className="web-hero-section">
-              <div className="web-hero-inner">
+              <div ref={tiltRef} className={`web-hero-inner${tiltEnabled ? ' is-tilt-3d' : ''}`}>
                 <div className={`web-hero-avatar-box ${profile.otherSettings?.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
                   {profile.avatar ? (
                     <img
