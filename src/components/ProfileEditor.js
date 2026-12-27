@@ -158,7 +158,8 @@ export default function ProfileEditor() {
     onekoEnabled: false,
     tilt3D: true, // Hiệu ứng nghiêng 3D nhẹ theo chuột — mặc định bật
     avatarBorder: false, // Viền avatar — mặc định tắt
-    showLinks: true // Hiển thị liên kết (mạng xã hội & link riêng) trên hồ sơ
+    showLinks: true, // Hiển thị liên kết (mạng xã hội & link riêng) trên hồ sơ
+    showMusicPlayer: false // Thanh nhạc trong thẻ — mặc định ẩn (nhạc nền vẫn phát bình thường)
   });
 
   // ReactBits SplashCursor customization state
@@ -1368,6 +1369,24 @@ export default function ProfileEditor() {
                       />
                     </div>
                     <p className="bg-modal-note">{L('Dán link YouTube hoặc link tệp trực tiếp (.mp3, .mp4...) để làm nhạc nền.', 'Paste a YouTube link or a direct file link (.mp3, .mp4...) as your music.')}</p>
+
+                    <div className="other-toggle-item" style={{ marginTop: 12 }}>
+                      <div>
+                        <label style={{ display: 'block' }}>{L('Hiển thị thanh nhạc trên thẻ', 'Show music bar on card')}</label>
+                        <span className="bg-modal-note" style={{ marginTop: 2, display: 'block' }}>
+                          {L('Mặc định ẩn — nhạc nền vẫn tự phát bình thường.', 'Hidden by default — background music still plays normally.')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(otherSettings.showMusicPlayer)}
+                        className={`guns-switch ${otherSettings.showMusicPlayer ? 'on' : ''}`}
+                        onClick={() => setOtherSettings((prev) => ({ ...prev, showMusicPlayer: !prev.showMusicPlayer }))}
+                      >
+                        <span className="switch-knob" />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="bg-modal-foot">
@@ -2471,6 +2490,19 @@ export default function ProfileEditor() {
                             aria-checked={otherSettings.showLinks !== false}
                             className={`guns-switch ${otherSettings.showLinks !== false ? 'on' : ''}`}
                             onClick={() => setOtherSettings((prev) => ({ ...prev, showLinks: prev.showLinks === false }))}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
+                          <label>{L("Hiển thị thanh nhạc", "Show Music Bar")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(otherSettings.showMusicPlayer)}
+                            className={`guns-switch ${otherSettings.showMusicPlayer ? 'on' : ''}`}
+                            onClick={() => setOtherSettings((prev) => ({ ...prev, showMusicPlayer: !prev.showMusicPlayer }))}
                           >
                             <span className="switch-knob" />
                           </button>

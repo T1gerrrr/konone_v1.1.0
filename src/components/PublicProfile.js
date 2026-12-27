@@ -313,7 +313,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
             setAudioTrackTitle(data.title);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     const timer = setInterval(() => {
@@ -530,7 +530,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     audio.volume = Math.min(1, Math.max(0, volumeRef.current / 100));
 
     const player = {
-      playVideo: () => { const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {}); },
+      playVideo: () => { const pr = audio.play(); if (pr && pr.catch) pr.catch(() => { }); },
       pauseVideo: () => audio.pause(),
       setVolume: (v) => { audio.volume = Math.min(1, Math.max(0, v / 100)); },
       mute: () => { audio.muted = true; },
@@ -993,9 +993,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       (profile.profileOpacity ?? 0) <= 2
         ? 'transparent'
         : hexToRgba(
-            profile.lanyardCardColor || profile.cardColor || '#121216',
-            Math.max(0.15, (profile.profileOpacity ?? 0) / 100)
-          ),
+          profile.lanyardCardColor || profile.cardColor || '#121216',
+          Math.max(0.15, (profile.profileOpacity ?? 0) / 100)
+        ),
     backdropFilter:
       (profile.profileBlur ?? 0) > 0
         ? `blur(${Math.round(((profile.profileBlur ?? 0) / 100) * 40)}px)`
@@ -1030,9 +1030,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
             const glowStyle =
               glowOn.socials !== false
                 ? {
-                    color: iconClr,
-                    filter: `drop-shadow(0 0 9px ${iconClr}aa)`
-                  }
+                  color: iconClr,
+                  filter: `drop-shadow(0 0 9px ${iconClr}aa)`
+                }
                 : { color: iconClr };
 
             if (isTextMode) {
@@ -1137,7 +1137,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   };
 
   // Chủ hồ sơ đang xem trang của chính mình (chỉ chủ mới thấy gợi ý trang trí trống)
-  const isBasicOwner = !isPreview && Boolean(isOwner);
+  const isBasicOwner = !isPreview && Boolean(currentUser && profile?.userId && currentUser.uid === profile.userId);
   const isBasicLayout = !profile.layout || profile.layout === 'card';
   const hasAnySocialLinks =
     Object.values(profile.socialLinks || {}).some((v) => Boolean(v && String(v).trim())) ||
@@ -1166,12 +1166,12 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
           ? 'transparent'
           : profile.profileGradient
             ? `linear-gradient(145deg, ${hexToRgba(
-                profile.gradientFrom || baseHex,
-                op
-              )}, ${hexToRgba(
-                profile.gradientTo || profile.lanyardStrapColor || cardColor,
-                op * 0.65
-              )})`
+              profile.gradientFrom || baseHex,
+              op
+            )}, ${hexToRgba(
+              profile.gradientTo || profile.lanyardStrapColor || cardColor,
+              op * 0.65
+            )})`
             : hexToRgba(baseHex, op),
       borderColor: op <= 0.05 ? 'transparent' : 'rgba(255, 255, 255, 0.10)',
       backdropFilter: bl > 0 ? `blur(${Math.round((bl / 100) * 40)}px) saturate(140%)` : 'none',
@@ -1286,30 +1286,30 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
           style={
             tapToPlay
               ? {
-                  // Mobile: phủ lên màn "Nhấn để vào" để lần chạm rơi vào YouTube
-                  position: 'fixed',
-                  inset: 0,
-                  width: '100vw',
-                  height: '100vh',
-                  opacity: 0.01,
-                  zIndex: 10001,
-                  pointerEvents: 'auto',
-                  overflow: 'hidden'
-                }
+                // Mobile: phủ lên màn "Nhấn để vào" để lần chạm rơi vào YouTube
+                position: 'fixed',
+                inset: 0,
+                width: '100vw',
+                height: '100vh',
+                opacity: 0.01,
+                zIndex: 10001,
+                pointerEvents: 'auto',
+                overflow: 'hidden'
+              }
               : {
-                  // Ẩn nhưng vẫn "hiển thị" (không display:none) để trình duyệt không dừng nhạc
-                  position: 'fixed',
-                  left: 0,
-                  bottom: 0,
-                  width: '200px',
-                  height: '200px',
-                  opacity: 0.01,
-                  zIndex: -1,
-                  pointerEvents: 'none',
-                  overflow: 'hidden',
-                  // Cắt hết phần hiển thị (vẫn giữ kích thước 200x200 để nhạc không bị dừng): giao diện YouTube không thể lộ ra
-                  clipPath: 'inset(100%)'
-                }
+                // Ẩn nhưng vẫn "hiển thị" (không display:none) để trình duyệt không dừng nhạc
+                position: 'fixed',
+                left: 0,
+                bottom: 0,
+                width: '200px',
+                height: '200px',
+                opacity: 0.01,
+                zIndex: -1,
+                pointerEvents: 'none',
+                overflow: 'hidden',
+                // Cắt hết phần hiển thị (vẫn giữ kích thước 200x200 để nhạc không bị dừng): giao diện YouTube không thể lộ ra
+                clipPath: 'inset(100%)'
+              }
           }
         ></div>
       )}
@@ -1386,76 +1386,76 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       {youtubeVideoId && profile.otherSettings?.volumeControl !== false && (() => {
         const bottomAccent = syncedAccent || profile.discord?.bannerColor || profile.musicAccentColor || profile.iconColor || '#f5f5f5';
         return (
-        <div
-          className="music-controls"
-          onMouseEnter={() => setShowVolumeControl(true)}
-          onMouseLeave={() => setShowVolumeControl(false)}
-        >
           <div
-            className="music-controls-wrapper"
-            style={{
-              borderColor: `${bottomAccent}44`,
-              boxShadow: `0 8px 24px rgba(0, 0, 0, 0.42), 0 0 16px ${bottomAccent}22`
-            }}
+            className="music-controls"
+            onMouseEnter={() => setShowVolumeControl(true)}
+            onMouseLeave={() => setShowVolumeControl(false)}
           >
             <div
-              className={`wake-volume-popover ${showVolumeControl ? 'is-open' : ''}`}
-              aria-hidden={!showVolumeControl}
+              className="music-controls-wrapper"
               style={{
-                borderColor: `${bottomAccent}38`,
-                color: bottomAccent
+                borderColor: `${bottomAccent}44`,
+                boxShadow: `0 8px 24px rgba(0, 0, 0, 0.42), 0 0 16px ${bottomAccent}22`
               }}
             >
-              <WakeSlider
-                value={volume}
-                defaultValue={50}
-                min={0}
-                max={100}
-                step={1}
-                bars={32}
-                height={44}
-                restHeight={10}
-                gap={4}
-                fillColor={bottomAccent}
-                crestColor={bottomAccent}
-                trackColor="rgba(255, 255, 255, 0.16)"
-                sensitivity={1}
-                reach={6}
-                skew={0.6}
-                glide={0.3}
-                smoothing={100}
-                showValue
-                formatValue={(v) => `${v}%`}
-                onChange={handleVolumeChange}
-                disabled={!showVolumeControl}
-                ariaLabel={L('Âm lượng', 'Volume')}
-              />
+              <div
+                className={`wake-volume-popover ${showVolumeControl ? 'is-open' : ''}`}
+                aria-hidden={!showVolumeControl}
+                style={{
+                  borderColor: `${bottomAccent}38`,
+                  color: bottomAccent
+                }}
+              >
+                <WakeSlider
+                  value={volume}
+                  defaultValue={50}
+                  min={0}
+                  max={100}
+                  step={1}
+                  bars={32}
+                  height={44}
+                  restHeight={10}
+                  gap={4}
+                  fillColor={bottomAccent}
+                  crestColor={bottomAccent}
+                  trackColor="rgba(255, 255, 255, 0.16)"
+                  sensitivity={1}
+                  reach={6}
+                  skew={0.6}
+                  glide={0.3}
+                  smoothing={100}
+                  showValue
+                  formatValue={(v) => `${v}%`}
+                  onChange={handleVolumeChange}
+                  disabled={!showVolumeControl}
+                  ariaLabel={L('Âm lượng', 'Volume')}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={toggleMusic}
+                className={`music-toggle-btn ${isSoundOn ? 'is-playing' : 'is-muted'}`}
+                style={{ color: isSoundOn ? bottomAccent : `${bottomAccent}88` }}
+                aria-label={isSoundOn ? L('Tắt âm thanh', 'Mute audio') : L('Bật âm thanh', 'Unmute audio')}
+                aria-pressed={isSoundOn}
+                title={isSoundOn ? L('Tắt nhạc', 'Pause music') : L('Bật nhạc', 'Play music')}
+              >
+                {isSoundOn ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <line x1="23" y1="9" x2="17" y2="15" />
+                    <line x1="17" y1="9" x2="23" y2="15" />
+                  </svg>
+                )}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={toggleMusic}
-              className={`music-toggle-btn ${isSoundOn ? 'is-playing' : 'is-muted'}`}
-              style={{ color: isSoundOn ? bottomAccent : `${bottomAccent}88` }}
-              aria-label={isSoundOn ? L('Tắt âm thanh', 'Mute audio') : L('Bật âm thanh', 'Unmute audio')}
-              aria-pressed={isSoundOn}
-              title={isSoundOn ? L('Tắt nhạc', 'Pause music') : L('Bật nhạc', 'Play music')}
-            >
-              {isSoundOn ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <line x1="23" y1="9" x2="17" y2="15" />
-                  <line x1="17" y1="9" x2="23" y2="15" />
-                </svg>
-              )}
-            </button>
           </div>
-        </div>
         );
       })()}
 
@@ -1636,116 +1636,118 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                 ) : null
               )}
 
-              {/* 8. Thanh nhạc BÊN TRONG card (nếu có nhạc; chủ chưa gắn nhạc -> khung nét đứt mờ) */}
+              {/* 8. Thanh nhạc BÊN TRONG card (mặc định ẩn — chỉ hiện khi bật showMusicPlayer; nhạc nền vẫn phát bình thường) */}
               {youtubeVideoId ? (
-                <div
-                  className="basic-audio-bar"
-                  style={{
-                    color: effectiveTextColor,
-                    ...(profile.musicBoxColor ? { background: hexToRgba(profile.musicBoxColor, 0.45) } : {})
-                  }}
-                >
-                  <img
-                    src={
-                      ytMusicId
-                        ? `https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`
-                        : profile.avatar || '/logo-konone-v1.png'
-                    }
-                    alt={L("Ảnh bìa nhạc", "Audio Thumbnail")}
-                    className="basic-audio-thumb"
-                    onLoad={(e) => {
-                      if (
-                        ytMusicId &&
-                        !e.currentTarget.dataset.fallback &&
-                        e.currentTarget.naturalWidth === 120 &&
-                        e.currentTarget.naturalHeight === 90
-                      ) {
-                        e.currentTarget.dataset.fallback = '1';
-                        e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
-                      }
+                profile.otherSettings?.showMusicPlayer ? (
+                  <div
+                    className="basic-audio-bar"
+                    style={{
+                      color: effectiveTextColor,
+                      ...(profile.musicBoxColor ? { background: hexToRgba(profile.musicBoxColor, 0.45) } : {})
                     }}
-                    onError={(e) => {
-                      if (!e.currentTarget.dataset.fallback) {
-                        e.currentTarget.dataset.fallback = '1';
-                        e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+                  >
+                    <img
+                      src={
+                        ytMusicId
+                          ? `https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`
+                          : profile.avatar || '/logo-konone-v1.png'
                       }
-                    }}
-                  />
+                      alt={L("Ảnh bìa nhạc", "Audio Thumbnail")}
+                      className="basic-audio-thumb"
+                      onLoad={(e) => {
+                        if (
+                          ytMusicId &&
+                          !e.currentTarget.dataset.fallback &&
+                          e.currentTarget.naturalWidth === 120 &&
+                          e.currentTarget.naturalHeight === 90
+                        ) {
+                          e.currentTarget.dataset.fallback = '1';
+                          e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+                        }
+                      }}
+                      onError={(e) => {
+                        if (!e.currentTarget.dataset.fallback) {
+                          e.currentTarget.dataset.fallback = '1';
+                          e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+                        }
+                      }}
+                    />
 
-                  <div className="basic-audio-main">
-                    <div className="basic-audio-title" style={{ color: effectiveTextColor }}>
-                      {audioTrackTitle || profile.musicTitle || `${profile.displayName || profile.username} — Audio`}
+                    <div className="basic-audio-main">
+                      <div className="basic-audio-title" style={{ color: effectiveTextColor }}>
+                        {audioTrackTitle || profile.musicTitle || `${profile.displayName || profile.username} — Audio`}
+                      </div>
+                      <div className="basic-audio-timeline-row">
+                        <span className="basic-audio-time">
+                          {formatAudioTime(audioCurrentTime)}
+                        </span>
+                        <div
+                          className="basic-audio-progress-track"
+                          onClick={(e) => {
+                            const p = window.youtubePlayer;
+                            if (!p || !audioDuration) return;
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                            const nextSec = ratio * audioDuration;
+                            try {
+                              p.seekTo(nextSec, true);
+                              setAudioCurrentTime(nextSec);
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                        >
+                          <div
+                            className="basic-audio-progress-fill"
+                            style={{
+                              width: `${audioDuration > 0 ? Math.min(100, (audioCurrentTime / audioDuration) * 100) : 12}%`,
+                              background: profile.musicAccentColor || 'rgba(255, 255, 255, 0.9)'
+                            }}
+                          />
+                        </div>
+                        <span className="basic-audio-time">
+                          {formatAudioTime(audioDuration || 198)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="basic-audio-timeline-row">
-                      <span className="basic-audio-time">
-                        {formatAudioTime(audioCurrentTime)}
-                      </span>
-                      <div
-                        className="basic-audio-progress-track"
-                        onClick={(e) => {
-                          const p = window.youtubePlayer;
-                          if (!p || !audioDuration) return;
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-                          const nextSec = ratio * audioDuration;
+
+                    <div className="basic-audio-controls" style={{ color: profile.musicAccentColor || effectiveTextColor }}>
+                      <button
+                        type="button"
+                        className="basic-audio-btn"
+                        onClick={toggleMusic}
+                        aria-label={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
+                        title={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
+                      >
+                        {isPlaying ? (
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="basic-audio-btn"
+                        aria-label={L('Phát lại từ đầu', 'Restart')}
+                        title={L('Phát lại từ đầu', 'Restart')}
+                        onClick={() => {
                           try {
-                            p.seekTo(nextSec, true);
-                            setAudioCurrentTime(nextSec);
-                          } catch {
-                            // ignore
-                          }
+                            window.youtubePlayer?.seekTo(0, true);
+                            setAudioCurrentTime(0);
+                          } catch {}
                         }}
                       >
-                        <div
-                          className="basic-audio-progress-fill"
-                          style={{
-                            width: `${audioDuration > 0 ? Math.min(100, (audioCurrentTime / audioDuration) * 100) : 12}%`,
-                            background: profile.musicAccentColor || 'rgba(255, 255, 255, 0.9)'
-                          }}
-                        />
-                      </div>
-                      <span className="basic-audio-time">
-                        {formatAudioTime(audioDuration || 198)}
-                      </span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="basic-audio-controls" style={{ color: profile.musicAccentColor || effectiveTextColor }}>
-                    <button
-                      type="button"
-                      className="basic-audio-btn"
-                      onClick={toggleMusic}
-                      aria-label={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
-                      title={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
-                    >
-                      {isPlaying ? (
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="basic-audio-btn"
-                      aria-label={L('Phát lại từ đầu', 'Restart')}
-                      title={L('Phát lại từ đầu', 'Restart')}
-                      onClick={() => {
-                        try {
-                          window.youtubePlayer?.seekTo(0, true);
-                          setAudioCurrentTime(0);
-                        } catch {}
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
+                ) : null
               ) : isBasicOwner ? (
                 <Link to="/edit-profile" className="basic-empty-audio-hint">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -2049,19 +2051,19 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                     glowBadges={glowOn.badges !== false}
                   />
                 ) : (
-                <div className="web-about-container" style={{ color: effectiveTextColor }}>
-                  <h2 className="web-about-title" style={{ color: effectiveTextColor }}>
-                    {profile.webAboutTitle || L('Về tôi', 'About Me')}
-                  </h2>
-                  {String(profile.webAboutSubtitle || '').trim() && (
-                    <p className="web-about-subtitle" style={{ color: `${effectiveTextColor}88` }}>
-                      {profile.webAboutSubtitle}
-                    </p>
-                  )}
-                  <div className="web-about-text" style={{ color: effectiveTextColor }}>
-                    {webAboutText}
+                  <div className="web-about-container" style={{ color: effectiveTextColor }}>
+                    <h2 className="web-about-title" style={{ color: effectiveTextColor }}>
+                      {profile.webAboutTitle || L('Về tôi', 'About Me')}
+                    </h2>
+                    {String(profile.webAboutSubtitle || '').trim() && (
+                      <p className="web-about-subtitle" style={{ color: `${effectiveTextColor}88` }}>
+                        {profile.webAboutSubtitle}
+                      </p>
+                    )}
+                    <div className="web-about-text" style={{ color: effectiveTextColor }}>
+                      {webAboutText}
+                    </div>
                   </div>
-                </div>
                 )}
               </section>
             )}
@@ -2216,35 +2218,35 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       {profile.viewCount !== undefined && (() => {
         const viewAccent = syncedAccent || profile.discord?.bannerColor || profile.musicAccentColor || profile.iconColor || 'rgba(255, 255, 255, 0.85)';
         return (
-        <div
-          className="profile-views-bottom-left"
-          style={{
-            position: 'fixed',
-            bottom: '20px',
-            left: '20px',
-            fontSize: '14px',
-            color: viewAccent,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            background: 'rgba(14, 14, 18, 0.72)',
-            border: `1px solid ${syncedAccent ? `${syncedAccent}38` : 'rgba(255, 255, 255, 0.12)'}`,
-            padding: '8px 12px',
-            borderRadius: '20px',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            zIndex: 10,
-            boxShadow: syncedAccent
-              ? `0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px ${syncedAccent}1f`
-              : '0 2px 10px rgba(0, 0, 0, 0.3)'
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          <span>{profile.viewCount.toLocaleString()}</span>
-        </div>
+          <div
+            className="profile-views-bottom-left"
+            style={{
+              position: 'fixed',
+              bottom: '20px',
+              left: '20px',
+              fontSize: '14px',
+              color: viewAccent,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'rgba(14, 14, 18, 0.72)',
+              border: `1px solid ${syncedAccent ? `${syncedAccent}38` : 'rgba(255, 255, 255, 0.12)'}`,
+              padding: '8px 12px',
+              borderRadius: '20px',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              zIndex: 10,
+              boxShadow: syncedAccent
+                ? `0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px ${syncedAccent}1f`
+                : '0 2px 10px rgba(0, 0, 0, 0.3)'
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>{profile.viewCount.toLocaleString()}</span>
+          </div>
         );
       })()}
     </div>
