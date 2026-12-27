@@ -121,6 +121,7 @@
 .nt-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 20px;
 }
@@ -140,6 +141,18 @@
 .nt-btn:hover {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.2);
+}
+
+.nt-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4f4f5;
+}
+
+.nt-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
 }
 
 .nt-btn-primary {

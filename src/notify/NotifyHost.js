@@ -95,6 +95,11 @@ export default function NotifyHost() {
               <button type="button" className="nt-btn" onClick={() => close(false)}>
                 {dialog.cancelText || (vi ? 'Để sau' : 'Not now')}
               </button>
+              {dialog.altText && (
+                <button type="button" className="nt-btn nt-btn-secondary" onClick={() => close('alt')}>
+                  {dialog.altText}
+                </button>
+              )}
               <button type="button" ref={confirmBtnRef} className="nt-btn nt-btn-primary" onClick={() => close(true)}>
                 {dialog.confirmText || (vi ? 'Đồng ý' : 'OK')}
               </button>

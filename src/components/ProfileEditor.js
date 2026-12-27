@@ -14,7 +14,7 @@ import CursorFx from './CursorFx';
 import { CURSOR_EFFECTS, CURSOR_FX_IDS } from '../constants/cursorEffects';
 import { PLATFORM_BY_KEY } from '../constants/socialPlatforms';
 import { resolveProfileBadges } from '../constants/badges';
-import { PREMIUM_LAYOUTS, countLinks, premiumViolations, askUpgrade } from '../constants/premium';
+import { PREMIUM_LAYOUTS, FREE_LINK_LIMIT, countLinks, premiumViolations, askUpgrade } from '../constants/premium';
 import { getYouTubeVideoId } from '../utils/youtube';
 import {
   SnowEffect,
@@ -677,32 +677,80 @@ export default function ProfileEditor() {
     setLoading(true);
 
     try {
+      let effectiveLayout = String(formData.layout || 'card');
+      let effectiveEffect = String(formData.effect || 'none');
+      let effectiveBgVideo = String(formData.backgroundVideo || '');
+      let effectiveOtherSettings = otherSettings;
+      let effectiveSplashEnabled = Boolean(splashCursor.enabled);
+      let effectiveBlobEnabled = Boolean(blobCursor.enabled);
+      let effectiveCursorFxId = CURSOR_FX_IDS.includes(cursorFx.id) ? cursorFx.id : '';
+
       if (!isPremium) {
+        const linkCount = countLinks(formData.socialLinks, customLinks);
         const violations = premiumViolations(
           {
-            layout: formData.layout,
-            effect: formData.effect,
-            splashEnabled: splashCursor.enabled || Boolean(cursorFx.id),
-            blobEnabled: blobCursor.enabled,
-            onekoEnabled: Boolean(otherSettings.onekoEnabled),
-            backgroundVideo: formData.backgroundVideo,
-            linkCount: countLinks(formData.socialLinks, customLinks)
+            layout: effectiveLayout,
+            effect: effectiveEffect,
+            splashEnabled: effectiveSplashEnabled || Boolean(effectiveCursorFxId),
+            blobEnabled: effectiveBlobEnabled,
+            onekoEnabled: Boolean(effectiveOtherSettings.onekoEnabled),
+            backgroundVideo: effectiveBgVideo,
+            linkCount
           },
           language
         );
         if (violations.length) {
           setLoading(false);
-          const ok = await confirmDialog({
+          const choice = await confirmDialog({
             title: L('Cần Premium để lưu', 'Premium required to save'),
             message:
               L('Các mục sau chỉ dành cho Premium:', 'These items require Premium:') +
               `\n• ${violations.join('\n• ')}\n\n` +
-              L('Hãy tắt chúng để lưu, hoặc nâng cấp Premium.', 'Turn them off to save, or upgrade to Premium.'),
+              L(
+                'Bạn có thể nâng cấp Premium, hoặc chọn "Bỏ qua hiệu ứng Premium" để chỉ giữ các hiệu ứng Basic và lưu ngay.',
+                'Upgrade to Premium, or choose "Skip Premium effects" to keep Basic settings only and save now.'
+              ),
             confirmText: L('Nâng cấp Premium', 'Upgrade to Premium'),
+            altText: L('Bỏ qua hiệu ứng Premium', 'Skip Premium effects'),
             cancelText: L('Để sau', 'Not now')
           });
-          if (ok) navigate('/premium');
-          return false;
+          if (choice === true) {
+            navigate('/premium');
+            return false;
+          }
+          if (choice === 'alt') {
+            effectiveLayout = PREMIUM_LAYOUTS.includes(effectiveLayout) ? 'card' : effectiveLayout;
+            effectiveEffect = 'none';
+            effectiveBgVideo = '';
+            effectiveSplashEnabled = false;
+            effectiveBlobEnabled = false;
+            effectiveCursorFxId = '';
+            effectiveOtherSettings = { ...otherSettings, onekoEnabled: false };
+
+            setFormData((prev) => ({
+              ...prev,
+              layout: effectiveLayout,
+              effect: 'none',
+              backgroundVideo: ''
+            }));
+            setSplashCursor((prev) => ({ ...prev, enabled: false }));
+            setBlobCursor((prev) => ({ ...prev, enabled: false }));
+            setCursorFx((prev) => ({ ...prev, id: '' }));
+            setOtherSettings(effectiveOtherSettings);
+
+            if (linkCount > FREE_LINK_LIMIT) {
+              notifyError(
+                L(
+                  `Đã tắt các hiệu ứng Premium! Vui lòng giảm số liên kết xuống tối đa ${FREE_LINK_LIMIT} rồi bấm Lưu.`,
+                  `Premium effects removed! Please keep at most ${FREE_LINK_LIMIT} links and click Save.`
+                )
+              );
+              return false;
+            }
+            setLoading(true);
+          } else {
+            return false;
+          }
         }
       }
 
@@ -743,10 +791,10 @@ export default function ProfileEditor() {
         usernameEffect: String(formData.usernameEffect || 'none'),
         coverImage: String(formData.coverImage || ''),
         backgroundImage: String(formData.backgroundImage || ''),
-        backgroundVideo: String(formData.backgroundVideo || ''),
+        backgroundVideo: effectiveBgVideo,
         musicUrl: String(formData.musicUrl || ''),
-        effect: String(formData.effect || 'none'),
-        layout: String(formData.layout || 'card'),
+        effect: effectiveEffect,
+        layout: effectiveLayout,
         lanyardStrapColor: String(formData.lanyardStrapColor || '#f65c5c'),
         lanyardCardColor: String(formData.lanyardCardColor || formData.cardColor || '#18161c'),
         lanyardBadgeLabel: String(formData.lanyardBadgeLabel || 'KONONE PASS'),
@@ -807,11 +855,11 @@ export default function ProfileEditor() {
         iconColor,
         profileGradient,
         socialPosition,
-        otherSettings,
+        otherSettings: effectiveOtherSettings,
         discord: discordProfile || null,
         customAvatar: customAvatarRef.current || '',
         splashCursor: {
-          enabled: Boolean(splashCursor.enabled),
+          enabled: effectiveSplashEnabled,
           rainbow: Boolean(splashCursor.rainbow),
           colors: Array.isArray(splashCursor.colors) && splashCursor.colors.length === 3
             ? splashCursor.colors.map((c) => String(c || '#f65c5c'))
@@ -829,7 +877,7 @@ export default function ProfileEditor() {
           quality: String(splashCursor.quality || 'high')
         },
         blobCursor: {
-          enabled: Boolean(blobCursor.enabled),
+          enabled: effectiveBlobEnabled,
           material: String(blobCursor.material || 'chrome'),
           color: String(blobCursor.color || '#3B82F6'),
           blend: String(blobCursor.blend || 'normal'),
@@ -854,7 +902,7 @@ export default function ProfileEditor() {
           hideCursor: Boolean(blobCursor.hideCursor)
         },
         cursorFx: {
-          id: CURSOR_FX_IDS.includes(cursorFx.id) ? cursorFx.id : '',
+          id: effectiveCursorFxId,
           length: Number(cursorFx.length ?? 20),
           size: Number(cursorFx.size ?? 3),
           trailSpeed: Number(cursorFx.trailSpeed ?? 0.4),
