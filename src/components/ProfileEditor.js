@@ -975,6 +975,37 @@ export default function ProfileEditor() {
 
   const profileLink = formData.username ? `${window.location.origin}/${formData.username}` : null;
 
+  const [activePresetId, setActivePresetId] = useState('');
+
+  const handleApplyQuickPreset = (preset) => {
+    if (!preset?.style) return;
+    const s = preset.style;
+    setActivePresetId(preset.id);
+    setProfileOpacity(s.profileOpacity);
+    setProfileBlur(s.profileBlur);
+    setProfileGradient(Boolean(s.profileGradient));
+    setTextColor(s.textColor);
+    setIconColor(s.iconColor);
+    setTextFontFamily(s.textFontFamily);
+    if (s.glowSettings) setGlowSettings(s.glowSettings);
+    setFormData((prev) => ({
+      ...prev,
+      cardColor: s.cardColor,
+      lanyardCardColor: s.lanyardCardColor,
+      gradientFrom: s.gradientFrom,
+      gradientTo: s.gradientTo,
+      musicAccentColor: s.musicAccentColor,
+      usernameEffect: s.usernameEffect || 'none',
+      effect: isPremium ? (s.effect || 'none') : 'none'
+    }));
+    notifySuccess(
+      L(
+        `Đã áp dụng mẫu "${preset.nameVi}" — bấm Lưu để lưu thay đổi.`,
+        `Applied "${preset.nameEn}" preset — click Save to keep changes.`
+      )
+    );
+  };
+
   // Dữ liệu hồ sơ xem trước trực tiếp 1:1 (dùng chính PublicProfile thật ở khung Demo bên phải)
   const livePreviewProfile = useMemo(
     () => ({
@@ -3813,6 +3844,8 @@ export default function ProfileEditor() {
                     profile={livePreviewProfile}
                     username={savedUsername || formData.username}
                     L={L}
+                    onApplyPreset={handleApplyQuickPreset}
+                    activePresetId={activePresetId}
                   />
                 </aside>
 

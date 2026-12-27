@@ -28,7 +28,7 @@ import OnekoPet from './OnekoPet';
 import { isDirectVideoUrl, isDirectMediaUrl, trackNameFromUrl } from '../utils/video';
 import { NameEffectText, TypeText } from './ProfileTextFx';
 import { dateKey } from '../utils/dateKey';
-import { musicBoxSyncStyle, extractAccentFromImages } from '../utils/color';
+import { extractAccentFromImages } from '../utils/color';
 import GamePresence from './GamePresence';
 import WebAboutAdvanced from './WebAboutAdvanced';
 import { PREMIUM_LAYOUTS, FREE_LINK_LIMIT, isPremiumActive } from '../constants/premium';
@@ -107,7 +107,6 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const viewCountUpdated = useRef(false);
   const tiltRef = useRef(null);
   const outsideSocialsRef = useRef(null);
-  const audioCardRef = useRef(null);
   const profileRootRef = useRef(null);
   const introPlayedRef = useRef(false);
 
@@ -133,7 +132,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   // Hiệu ứng nghiêng 3D nhẹ theo con trỏ chuột (GSAP) cho thẻ Basic, cụm Icon ngoài thẻ, Khung nhạc & Hero WEB
   const tiltEnabled = !isPreview && profile?.otherSettings?.tilt3D !== false && profile?.layout !== 'lanyard';
   useEffect(() => {
-    const targets = [tiltRef.current, outsideSocialsRef.current, audioCardRef.current].filter(Boolean);
+    const targets = [tiltRef.current, outsideSocialsRef.current].filter(Boolean);
     if (!tiltEnabled || !targets.length || typeof window === 'undefined') return undefined;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -1137,12 +1136,56 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     }
   };
 
+  // Chủ hồ sơ đang xem trang của chính mình (chỉ chủ mới thấy gợi ý trang trí trống)
+  const isBasicOwner = !isPreview && Boolean(isOwner);
+  const isBasicLayout = !profile.layout || profile.layout === 'card';
+  const hasAnySocialLinks =
+    Object.values(profile.socialLinks || {}).some((v) => Boolean(v && String(v).trim())) ||
+    (Array.isArray(profile.customLinks) && profile.customLinks.some((c) => Boolean(c && c.url)));
+  const hasBasicMediaBg = Boolean(
+    profile.backgroundImage ||
+    (backgroundVideoId && isPremium) ||
+    (backgroundVideoFile && isPremium)
+  );
+  // Tùy chỉnh thẻ: nếu người dùng chưa chỉnh độ trong suốt/độ mờ/gradient -> dùng mặc định kính mờ mới theo spec
+  const hasCustomCardStyle =
+    Number(profile.profileOpacity || 0) > 0 ||
+    Number(profile.profileBlur || 0) > 0 ||
+    Boolean(profile.profileGradient);
+
+  const basicCardInlineStyle = (() => {
+    if (!hasCustomCardStyle) {
+      return {};
+    }
+    const op = Math.max(0, Math.min(100, Number(profile.profileOpacity ?? 38))) / 100;
+    const bl = Math.max(0, Math.min(100, Number(profile.profileBlur ?? 0)));
+    const baseHex = profile.lanyardCardColor || profile.cardColor || '#0a0a0e';
+    return {
+      background:
+        op <= 0.02
+          ? 'transparent'
+          : profile.profileGradient
+            ? `linear-gradient(145deg, ${hexToRgba(
+                profile.gradientFrom || baseHex,
+                op
+              )}, ${hexToRgba(
+                profile.gradientTo || profile.lanyardStrapColor || cardColor,
+                op * 0.65
+              )})`
+            : hexToRgba(baseHex, op),
+      borderColor: op <= 0.05 ? 'transparent' : 'rgba(255, 255, 255, 0.10)',
+      backdropFilter: bl > 0 ? `blur(${Math.round((bl / 100) * 40)}px) saturate(140%)` : 'none',
+      WebkitBackdropFilter: bl > 0 ? `blur(${Math.round((bl / 100) * 40)}px) saturate(140%)` : 'none',
+      boxShadow: op <= 0.05 ? 'none' : undefined
+    };
+  })();
+
   return (
     <div
       ref={profileRootRef}
-      className={`public-profile ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''} ${showEnterOverlay && !isPreview ? 'is-awaiting-enter' : ''}`.trim()}
+      className={`public-profile ${isBasicLayout ? 'public-profile-basic' : ''} ${isBasicLayout && !hasBasicMediaBg ? 'basic-default-bg' : ''} ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''} ${showEnterOverlay && !isPreview ? 'is-awaiting-enter' : ''}`.trim()}
       style={{
-        backgroundImage: profile.backgroundImage ? `url(${profile.backgroundImage})` : 'none',
+        backgroundImage: profile.backgroundImage ? `url(${profile.backgroundImage})` : undefined,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundAttachment: 'fixed',
@@ -1195,9 +1238,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         </div>
       )}
 
-      {/* Background Overlay */}
-      {(profile.backgroundImage || backgroundVideoId || (backgroundVideoFile && isPremium)) && (
-        <div className="background-overlay"></div>
+      {/* Background Overlay: ở Basic chỉ phủ gradient tối nhẹ mép trên & dưới, KHÔNG làm mờ nền */}
+      {hasBasicMediaBg && (
+        <div className={`background-overlay${isBasicLayout ? ' basic-edge-scrim' : ''}`}></div>
       )}
 
       {/* Effects */}
@@ -1417,48 +1460,17 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       })()}
 
       {/* Profile Content - Centered Card */}
-      <div className={`profile-container ${profile.layout === 'lanyard' ? 'lanyard-mode' : ''} ${profile.layout === 'web' ? 'web-mode' : ''}`.trim()}>
-        {/* Standard Basic Layout (guns.lol style matching user screenshots) */}
-        {(!profile.layout || profile.layout === 'card') && (
+      <div className={`profile-container ${isBasicLayout ? 'basic-mode' : ''} ${profile.layout === 'lanyard' ? 'lanyard-mode' : ''} ${profile.layout === 'web' ? 'web-mode' : ''}`.trim()}>
+        {/* Standard Basic Layout — Redesigned Glass Card */}
+        {isBasicLayout && (
           <div
             ref={tiltRef}
-            className={`profile-card-3d guns-basic-card${tiltEnabled ? ' is-tilt-3d' : ''}${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
-            style={{
-              borderColor:
-                (profile.profileOpacity ?? 0) <= 5
-                  ? 'transparent'
-                  : cardColor
-                    ? `${cardColor}33`
-                    : 'rgba(255, 255, 255, 0.07)',
-              background:
-                (profile.profileOpacity ?? 0) <= 2
-                  ? 'transparent'
-                  : profile.profileGradient
-                    ? `linear-gradient(145deg, ${hexToRgba(
-                        profile.gradientFrom || profile.lanyardCardColor || profile.cardColor || '#141417',
-                        Math.max(0, (profile.profileOpacity ?? 0) / 100)
-                      )}, ${hexToRgba(
-                        profile.gradientTo || profile.lanyardStrapColor || cardColor,
-                        Math.max(0, ((profile.profileOpacity ?? 0) / 100) * 0.65)
-                      )})`
-                    : hexToRgba(
-                        profile.lanyardCardColor || profile.cardColor || '#141417',
-                        Math.max(0, (profile.profileOpacity ?? 0) / 100)
-                      ),
-              backdropFilter:
-                (profile.profileBlur ?? 0) > 0
-                  ? `blur(${Math.round(((profile.profileBlur ?? 0) / 100) * 40)}px)`
-                  : 'none',
-              WebkitBackdropFilter:
-                (profile.profileBlur ?? 0) > 0
-                  ? `blur(${Math.round(((profile.profileBlur ?? 0) / 100) * 40)}px)`
-                  : 'none',
-              boxShadow: (profile.profileOpacity ?? 0) <= 5 ? 'none' : undefined
-            }}
+            className={`profile-card-3d guns-basic-card basic-redesign-card${tiltEnabled ? ' is-tilt-3d' : ''}`}
+            style={basicCardInlineStyle}
           >
             <div className="profile-card-info guns-basic-info">
-              {/* 1. Circular Centered Avatar */}
-              <div className={`guns-basic-avatar-wrap ${profile.otherSettings?.avatarBorder ? 'avatar-bordered' : 'avatar-plain'}`}>
+              {/* 1. Avatar tròn 96px (84px trên mobile) */}
+              <div className={`guns-basic-avatar-wrap ${profile.otherSettings?.avatarBorder ? 'avatar-bordered' : ''}`}>
                 {profile.avatar ? (
                   <img
                     src={profile.avatar}
@@ -1479,99 +1491,102 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                 )}
               </div>
 
-              {/* 2. Display Name / Username with Neon Glow + Optional Discord Tag */}
-              <div className="guns-basic-name-row">
-                <h1
-                  className="guns-basic-username"
-                  style={{
-                    color: effectiveTextColor,
-                    fontFamily: profile.textFontFamily || 'inherit',
-                    textShadow:
-                      glowOn.username !== false
-                        ? `0 0 16px ${effectiveTextColor}aa, 0 0 30px ${effectiveTextColor}44`
-                        : profile.text3DEffect
-                          ? '3px 3px 0px rgba(0,0,0,0.35), 6px 6px 0px rgba(0,0,0,0.2)'
-                          : 'none'
-                  }}
-                >
-                  <NameEffectText
-                    text={profile.displayName || profile.username || 'KonOne'}
-                    effect={profile.usernameEffect || 'none'}
-                    play={!showEnterOverlay}
-                    delay={150}
-                  />
-                </h1>
-                {profile.otherSettings?.showDiscordTag && (() => {
-                  const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
-                  const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
-                  if (!tagText) return null;
-                  const badgeUrl =
-                    dcClan?.identity_guild_id && dcClan?.badge
-                      ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
-                      : '';
-                  return (
-                    <span className="discord-name-tag" title={`Discord Tag: ${tagText}`}>
-                      {badgeUrl ? (
-                        <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
-                      ) : (
-                        <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-                          <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
-                        </svg>
-                      )}
-                      <span>{tagText}</span>
-                    </span>
-                  );
-                })()}
+              {/* 2. Tên hiển thị + Tag Discord (nếu bật) */}
+              <div className="basic-identity-stack">
+                <div className="guns-basic-name-row">
+                  <h1
+                    className="guns-basic-username"
+                    style={{
+                      color: effectiveTextColor,
+                      fontFamily: profile.textFontFamily || 'inherit',
+                      textShadow:
+                        glowOn.username !== false
+                          ? `0 0 18px ${effectiveTextColor === '#ffffff' ? 'rgba(255, 255, 255, 0.35)' : `${effectiveTextColor}77`}`
+                          : profile.text3DEffect
+                            ? '3px 3px 0px rgba(0,0,0,0.35), 6px 6px 0px rgba(0,0,0,0.2)'
+                            : 'none'
+                    }}
+                  >
+                    <NameEffectText
+                      text={profile.displayName || profile.username || 'KonOne'}
+                      effect={profile.usernameEffect || 'none'}
+                      play={!showEnterOverlay}
+                      delay={150}
+                    />
+                  </h1>
+                  {profile.otherSettings?.showDiscordTag && (() => {
+                    const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
+                    const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
+                    if (!tagText) return null;
+                    const badgeUrl =
+                      dcClan?.identity_guild_id && dcClan?.badge
+                        ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
+                        : '';
+                    return (
+                      <span className="discord-name-tag" title={`Discord Tag: ${tagText}`}>
+                        {badgeUrl ? (
+                          <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
+                        ) : (
+                          <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                            <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                          </svg>
+                        )}
+                        <span>{tagText}</span>
+                      </span>
+                    );
+                  })()}
+                </div>
+
+                {/* 3. Huy hiệu (18px, gọn ngay dưới tên) */}
+                {profileBadges.length > 0 && (
+                  <div
+                    className="guns-badges-pill"
+                    style={{ color: effectiveTextColor }}
+                  >
+                    {profileBadges.map((b) => (
+                      <span
+                        key={b.key}
+                        className={`guns-badge-ico badge-${b.key}`}
+                        title={b.label}
+                        style={{
+                          filter:
+                            glowOn.badges !== false
+                              ? `drop-shadow(0 0 7px ${effectiveTextColor})`
+                              : 'none'
+                        }}
+                      >
+                        {b.icon}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* 3. Badges Pill dưới Avatar & Tên (Icon Kim cương tự hiện khi có Premium + Danh hiệu Admin cấp) */}
-              {profileBadges.length > 0 && (
-                <div
-                  className="guns-badges-pill"
-                  style={{
-                    color: effectiveTextColor,
-                    borderColor: `${effectiveTextColor}1f`
-                  }}
-                >
-                  {profileBadges.map((b) => (
-                    <span
-                      key={b.key}
-                      className={`guns-badge-ico badge-${b.key}`}
-                      title={b.label}
-                      style={{
-                        filter:
-                          glowOn.badges !== false
-                            ? `drop-shadow(0 0 7px ${effectiveTextColor})`
-                            : 'none'
-                      }}
-                    >
-                      {b.icon}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* 4. Bio / Description */}
-              {profile.bio && (
+              {/* 4. Dòng bio ngắn (tối đa 2 dòng + ellipsis; chủ hồ sơ chưa nhập -> gợi ý mờ) */}
+              {profile.bio ? (
                 <p
                   className="guns-basic-bio"
                   style={{
-                    color: effectiveTextColor,
+                    color: effectiveTextColor === '#ffffff' ? 'rgba(255, 255, 255, 0.78)' : effectiveTextColor,
                     fontFamily: profile.textFontFamily || 'inherit'
                   }}
                 >
-                  <TypeText text={profile.bio} play={!showEnterOverlay} delay={700} />
+                  <TypeText text={profile.bio} play={!showEnterOverlay} delay={500} />
                 </p>
-              )}
+              ) : isBasicOwner ? (
+                <Link to="/edit-profile" className="basic-empty-bio-hint">
+                  {L('Viết vài dòng giới thiệu về bạn…', 'Write a short bio about yourself…')}
+                </Link>
+              ) : null}
 
               {/* 5. Location (nếu có) */}
               {profile.location && (
                 <div className="guns-basic-location" style={{ color: `${effectiveTextColor}aa` }}>
-                  <span>📍 {profile.location}</span>
+                  <span>{profile.location}</span>
                 </div>
               )}
 
-              {/* 5b. Game đang chơi (tùy chọn): avatar + "Đang chơi <game>" + logo game */}
+              {/* 5b. Game đang chơi (nếu có) */}
               <GamePresence profile={profile} textColor={effectiveTextColor} />
 
               {/* 6. Presence / Discord Box (nếu có) */}
@@ -1599,8 +1614,148 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                 </div>
               )}
 
-              {/* 7. Hàng Icon Mạng xã hội bên trong thẻ */}
-              {isInsideSocial && renderSocialIconsBlock('inside-card-socials guns-glow-socials')}
+              {/* 7. Hàng Icon Mạng xã hội bên trong card (hoặc gợi ý mờ cho chủ hồ sơ nếu chưa có link nào) */}
+              {isInsideSocial && (
+                hasAnySocialLinks ? (
+                  renderSocialIconsBlock('inside-card-socials guns-glow-socials basic-socials-row')
+                ) : isBasicOwner ? (
+                  <Link to="/links" className="basic-empty-socials-hint">
+                    <span className="basic-empty-socials-icons" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                      </svg>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                      </svg>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                    </span>
+                    <span className="basic-empty-socials-label">{L('Thêm liên kết của bạn', 'Add your social links')}</span>
+                  </Link>
+                ) : null
+              )}
+
+              {/* 8. Thanh nhạc BÊN TRONG card (nếu có nhạc; chủ chưa gắn nhạc -> khung nét đứt mờ) */}
+              {youtubeVideoId ? (
+                <div
+                  className="basic-audio-bar"
+                  style={{
+                    color: effectiveTextColor,
+                    ...(profile.musicBoxColor ? { background: hexToRgba(profile.musicBoxColor, 0.45) } : {})
+                  }}
+                >
+                  <img
+                    src={
+                      ytMusicId
+                        ? `https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`
+                        : profile.avatar || '/logo-konone-v1.png'
+                    }
+                    alt={L("Ảnh bìa nhạc", "Audio Thumbnail")}
+                    className="basic-audio-thumb"
+                    onLoad={(e) => {
+                      if (
+                        ytMusicId &&
+                        !e.currentTarget.dataset.fallback &&
+                        e.currentTarget.naturalWidth === 120 &&
+                        e.currentTarget.naturalHeight === 90
+                      ) {
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+                      }
+                    }}
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallback) {
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+                      }
+                    }}
+                  />
+
+                  <div className="basic-audio-main">
+                    <div className="basic-audio-title" style={{ color: effectiveTextColor }}>
+                      {audioTrackTitle || profile.musicTitle || `${profile.displayName || profile.username} — Audio`}
+                    </div>
+                    <div className="basic-audio-timeline-row">
+                      <span className="basic-audio-time">
+                        {formatAudioTime(audioCurrentTime)}
+                      </span>
+                      <div
+                        className="basic-audio-progress-track"
+                        onClick={(e) => {
+                          const p = window.youtubePlayer;
+                          if (!p || !audioDuration) return;
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                          const nextSec = ratio * audioDuration;
+                          try {
+                            p.seekTo(nextSec, true);
+                            setAudioCurrentTime(nextSec);
+                          } catch {
+                            // ignore
+                          }
+                        }}
+                      >
+                        <div
+                          className="basic-audio-progress-fill"
+                          style={{
+                            width: `${audioDuration > 0 ? Math.min(100, (audioCurrentTime / audioDuration) * 100) : 12}%`,
+                            background: profile.musicAccentColor || 'rgba(255, 255, 255, 0.9)'
+                          }}
+                        />
+                      </div>
+                      <span className="basic-audio-time">
+                        {formatAudioTime(audioDuration || 198)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="basic-audio-controls" style={{ color: profile.musicAccentColor || effectiveTextColor }}>
+                    <button
+                      type="button"
+                      className="basic-audio-btn"
+                      onClick={toggleMusic}
+                      aria-label={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
+                      title={isPlaying ? L('Tạm dừng', 'Pause') : L('Phát', 'Play')}
+                    >
+                      {isPlaying ? (
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="basic-audio-btn"
+                      aria-label={L('Phát lại từ đầu', 'Restart')}
+                      title={L('Phát lại từ đầu', 'Restart')}
+                      onClick={() => {
+                        try {
+                          window.youtubePlayer?.seekTo(0, true);
+                          setAudioCurrentTime(0);
+                        } catch {}
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ) : isBasicOwner ? (
+                <Link to="/edit-profile" className="basic-empty-audio-hint">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  <span>{L('Gắn nhạc nền cho hồ sơ', 'Add background music to your profile')}</span>
+                </Link>
+              ) : null}
             </div>
           </div>
         )}
@@ -2045,139 +2200,16 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         </div>
       )}
 
-      {/* Khung Âm Thanh ở dưới — chỉ hiện ở bố cục Basic */}
-      {youtubeVideoId && (!profile.layout || profile.layout === 'card') && (
-        <div
-          ref={audioCardRef}
-          className={`guns-audio-player-card${tiltEnabled ? ' is-tilt-3d' : ''}${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
-          style={{
-            color: effectiveTextColor,
-            ...musicBoxSyncStyle({
-              cardColor: profile.lanyardCardColor || profile.cardColor,
-              musicBoxColor: profile.musicBoxColor,
-              opacity: profile.profileOpacity ?? 0,
-              blur: profile.profileBlur ?? 0,
-              gradient: profile.profileGradient,
-              gradientFrom: profile.gradientFrom || profile.lanyardCardColor || profile.cardColor,
-              gradientTo: profile.gradientTo || profile.lanyardStrapColor || cardColor
-            })
-          }}
-        >
-          <img
-            src={
-              ytMusicId
-                ? `https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`
-                : profile.avatar || '/logo-konone-v1.png'
-            }
-            alt={L("Ảnh bìa nhạc", "Audio Thumbnail")}
-            className="guns-audio-thumb"
-            onLoad={(e) => {
-              // YouTube trả về ảnh xám placeholder đúng kích thước 120x90 khi video không có ảnh bìa
-              if (
-                ytMusicId &&
-                !e.currentTarget.dataset.fallback &&
-                e.currentTarget.naturalWidth === 120 &&
-                e.currentTarget.naturalHeight === 90
-              ) {
-                e.currentTarget.dataset.fallback = '1';
-                e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
-              }
-            }}
-            onError={(e) => {
-              if (!e.currentTarget.dataset.fallback) {
-                e.currentTarget.dataset.fallback = '1';
-                e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
-              }
-            }}
-          />
-
-          <div className="guns-audio-main">
-            <div className="guns-audio-title" style={{ color: effectiveTextColor }}>
-              {audioTrackTitle || profile.musicTitle || `${profile.displayName || profile.username} — Audio`}
-            </div>
-            <div className="guns-audio-timeline-row">
-              <span className="guns-audio-time" style={{ color: `${effectiveTextColor}b3` }}>
-                {formatAudioTime(audioCurrentTime)}
-              </span>
-              <div
-                className="guns-audio-progress-track"
-                onClick={(e) => {
-                  const p = window.youtubePlayer;
-                  if (!p || !audioDuration) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-                  const nextSec = ratio * audioDuration;
-                  try {
-                    p.seekTo(nextSec, true);
-                    setAudioCurrentTime(nextSec);
-                  } catch {
-                    // ignore
-                  }
-                }}
-              >
-                <div
-                  className="guns-audio-progress-fill"
-                  style={{
-                    width: `${audioDuration > 0 ? Math.min(100, (audioCurrentTime / audioDuration) * 100) : 12}%`,
-                    background: profile.musicAccentColor || effectiveTextColor
-                  }}
-                />
-              </div>
-              <span className="guns-audio-time" style={{ color: `${effectiveTextColor}b3` }}>
-                {formatAudioTime(audioDuration || 198)}
-              </span>
-            </div>
-          </div>
-
-          <div className="guns-audio-controls" style={{ color: profile.musicAccentColor || effectiveTextColor }}>
-            <button
-              type="button"
-              className="guns-audio-ctrl-btn"
-              title={L("Phát lại", "Restart")}
-              onClick={() => {
-                try {
-                  window.youtubePlayer?.seekTo(0, true);
-                  setAudioCurrentTime(0);
-                } catch {}
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="guns-audio-ctrl-btn play"
-              title={isPlaying ? 'Pause' : 'Play'}
-              onClick={toggleMusic}
-            >
-              {isPlaying ? (
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              )}
-            </button>
-            <button
-              type="button"
-              className="guns-audio-ctrl-btn"
-              title={L("Bài tiếp", "Next")}
-              onClick={() => {
-                try {
-                  window.youtubePlayer?.seekTo(0, true);
-                  setAudioCurrentTime(0);
-                } catch {}
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
-              </svg>
-            </button>
-          </div>
-        </div>
+      {/* Gợi ý thêm ảnh/video nền ở góc dưới (chỉ hiện với chủ hồ sơ ở bố cục Basic khi chưa có nền) */}
+      {isBasicLayout && !hasBasicMediaBg && isBasicOwner && (
+        <Link to="/edit-profile" className="basic-empty-bg-hint">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+          <span>{L('Thêm ảnh/video nền', 'Add background image/video')}</span>
+        </Link>
       )}
 
       {/* View Count - Bottom Left */}
