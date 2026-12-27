@@ -43,7 +43,28 @@ export const BACKGROUND_EFFECTS = [
   ['nebula', 'Tinh vân', 'Nebula', true]
 ];
 
-const FONTS = ['Arial', 'Georgia', 'Times New Roman', 'Courier New', 'Verdana', 'Impact', 'Trebuchet MS', 'Monaco'];
+export const FONTS = [
+  { value: 'Array', label: 'Array (Chấm bi Dot-Matrix)' },
+  { value: 'DotGothic16', label: 'DotGothic16 (Chấm bi LED)' },
+  { value: 'Codystar', label: 'Codystar (Chấm sáng)' },
+  { value: 'Pixelify Sans', label: 'Pixelify Sans (Pixel)' },
+  { value: 'Silkscreen', label: 'Silkscreen (Pixel gọn)' },
+  { value: 'Press Start 2P', label: 'Press Start 2P (Retro Game)' },
+  { value: 'VT323', label: 'VT323 (Terminal)' },
+  { value: 'Satoshi', label: 'Satoshi (Hiện đại)' },
+  { value: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans' },
+  { value: 'Space Grotesk', label: 'Space Grotesk' },
+  { value: 'JetBrains Mono', label: 'JetBrains Mono' },
+  { value: 'UnifrakturMaguntia', label: 'UnifrakturMaguntia (Gothic)' },
+  { value: 'Arial', label: 'Arial' },
+  { value: 'Georgia', label: 'Georgia' },
+  { value: 'Times New Roman', label: 'Times New Roman' },
+  { value: 'Courier New', label: 'Courier New' },
+  { value: 'Verdana', label: 'Verdana' },
+  { value: 'Impact', label: 'Impact' },
+  { value: 'Trebuchet MS', label: 'Trebuchet MS' },
+  { value: 'Monaco', label: 'Monaco' }
+];
 
 function CloseButton({ onClick, label }) {
   return (
@@ -197,7 +218,7 @@ export function UsernameEffectModal({
             <div className="dark-input-box">
               <select value={font} onChange={(e) => onFont(e.target.value)}>
                 {FONTS.map((f) => (
-                  <option key={f} value={f}>{f}</option>
+                  <option key={f.value} value={f.value}>{f.label}</option>
                 ))}
               </select>
             </div>

@@ -23,7 +23,7 @@ export function countLinks(socialLinks, customLinks) {
 /**
  * Danh sách tính năng Premium đang được dùng (để chặn khi lưu với tài khoản miễn phí).
  */
-export function premiumViolations({ layout, effect, splashEnabled, blobEnabled, backgroundVideo, linkCount }, lang = 'vi') {
+export function premiumViolations({ layout, effect, splashEnabled, blobEnabled, onekoEnabled, backgroundVideo, linkCount }, lang = 'vi') {
   const vi = lang === 'vi';
   const out = [];
   if (PREMIUM_LAYOUTS.includes(layout)) {
@@ -31,6 +31,7 @@ export function premiumViolations({ layout, effect, splashEnabled, blobEnabled, 
   }
   if (effect && effect !== 'none') out.push('Background Effects');
   if (splashEnabled || blobEnabled) out.push(vi ? 'Hiệu ứng chuột' : 'Cursor effects');
+  if (onekoEnabled) out.push(vi ? 'Thú cưng theo chuột (Oneko)' : 'Oneko cursor pet');
   if (backgroundVideo && String(backgroundVideo).trim()) out.push('Background Video');
   if (linkCount > FREE_LINK_LIMIT) {
     out.push(vi ? `Hơn ${FREE_LINK_LIMIT} liên kết` : `More than ${FREE_LINK_LIMIT} links`);

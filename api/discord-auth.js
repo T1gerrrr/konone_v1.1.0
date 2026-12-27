@@ -233,10 +233,12 @@ async function syncProfileWithDiscord(db, uid, discordProfile, { createIfMissing
     const prevCustomAvatar =
       p.customAvatar || (!isDiscordCdnUrl(p.avatar) ? String(p.avatar || '') : '');
     const useAvatar = !p.avatar || Boolean(p.otherSettings && p.otherSettings.useDiscordAvatar) || !createIfMissing;
+    const clanTag = discordProfile.clan && discordProfile.clan.tag ? String(discordProfile.clan.tag).trim().slice(0, 8) : '';
     const nextOther = {
       ...(p.otherSettings || {}),
       ...(useAvatar ? { useDiscordAvatar: true } : {}),
-      ...(discordProfile.decorationUrl ? { discordAvatarDecoration: true } : {})
+      ...(discordProfile.decorationUrl ? { discordAvatarDecoration: true } : {}),
+      ...(clanTag && !p.discordTag ? { showDiscordTag: true } : {})
     };
     const patch = {
       discord: discordProfile,
@@ -244,6 +246,9 @@ async function syncProfileWithDiscord(db, uid, discordProfile, { createIfMissing
       otherSettings: nextOther,
       updatedAt: now
     };
+    if (clanTag && !p.discordTag) {
+      patch.discordTag = clanTag;
+    }
     if (useAvatar && discordProfile.avatarUrl) {
       patch.avatar = discordProfile.avatarUrl;
     }
@@ -264,6 +269,7 @@ async function syncProfileWithDiscord(db, uid, discordProfile, { createIfMissing
 
   // Tạo hồ sơ mới tự động với username tạm từ Discord, avatar, banner và khung trang trí Discord
   const tempUsername = await pickUniqueDiscordUsername(db, discordProfile.username, discordProfile.id);
+  const clanTag = discordProfile.clan && discordProfile.clan.tag ? String(discordProfile.clan.tag).trim().slice(0, 8) : '';
   const newProfileData = {
     username: tempUsername,
     userId: uid,
@@ -276,6 +282,7 @@ async function syncProfileWithDiscord(db, uid, discordProfile, { createIfMissing
     avatar: discordProfile.avatarUrl || '',
     customAvatar: '',
     avatarFrame: discordProfile.decorationUrl || '',
+    discordTag: clanTag,
     coverImage: discordProfile.bannerUrl || '',
     backgroundImage: discordProfile.bannerUrl || '',
     backgroundVideo: '',
@@ -302,6 +309,7 @@ async function syncProfileWithDiscord(db, uid, discordProfile, { createIfMissing
       volumeControl: true,
       useDiscordAvatar: true,
       discordAvatarDecoration: Boolean(discordProfile.decorationUrl),
+      showDiscordTag: Boolean(clanTag),
       avatarBorder: false,
       showLinks: true
     },

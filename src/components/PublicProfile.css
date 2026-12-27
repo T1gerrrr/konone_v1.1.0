@@ -2371,3 +2371,59 @@ body.pp-hide-scrollbar::-webkit-scrollbar,
   object-fit: cover;
   pointer-events: none;
 }
+
+/* ===== Tag Discord (Server / Clan Tag) gắn kế bên tên người dùng ===== */
+.guns-basic-name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.guns-basic-name-row .guns-basic-username {
+  margin: 0;
+}
+
+.discord-name-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f4f4f5;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.discord-name-tag.web-discord-tag {
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.discord-name-tag-ico {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex: none;
+}
+
+.discord-name-tag-svg {
+  width: 14px;
+  height: 14px;
+  color: #93a4ff;
+  flex: none;
+}

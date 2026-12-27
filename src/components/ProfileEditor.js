@@ -14,7 +14,7 @@ import CursorFx from './CursorFx';
 import { CURSOR_EFFECTS, CURSOR_FX_IDS } from '../constants/cursorEffects';
 import { PLATFORM_BY_KEY } from '../constants/socialPlatforms';
 import { resolveProfileBadges } from '../constants/badges';
-import { PREMIUM_LAYOUTS, countLinks, premiumViolations } from '../constants/premium';
+import { PREMIUM_LAYOUTS, countLinks, premiumViolations, askUpgrade } from '../constants/premium';
 import { getYouTubeVideoId } from '../utils/youtube';
 import {
   SnowEffect,
@@ -153,6 +153,8 @@ export default function ProfileEditor() {
     volumeControl: true,
     useDiscordAvatar: false,
     discordAvatarDecoration: true,
+    showDiscordTag: false,
+    onekoEnabled: false,
     avatarBorder: false, // Viền avatar — mặc định tắt
     showLinks: true // Hiển thị liên kết (mạng xã hội & link riêng) trên hồ sơ
   });
@@ -243,6 +245,8 @@ export default function ProfileEditor() {
     website: '',
     avatar: '',
     avatarFrame: '',
+    discordTag: '',
+    onekoVariant: 'bunny',
     coverImage: '',
     backgroundImage: '',
     backgroundVideo: '',
@@ -330,6 +334,8 @@ export default function ProfileEditor() {
             website: profileData.website || '',
             avatar: profileData.avatar || '',
             avatarFrame: profileData.avatarFrame || '',
+            discordTag: profileData.discordTag || '',
+            onekoVariant: profileData.onekoVariant === 'cat' ? 'cat' : 'bunny',
             coverImage: profileData.coverImage || '',
             backgroundImage: profileData.backgroundImage || '',
             backgroundVideo: profileData.backgroundVideo || '',
@@ -513,10 +519,12 @@ export default function ProfileEditor() {
         setFormData((prev) => {
           const isDc = (u) => typeof u === 'string' && /^https:\/\/cdn\.discordapp\.com\//i.test(u);
           if (prev.avatar && !isDc(prev.avatar)) customAvatarRef.current = prev.avatar;
+          const dcClanTag = dc.clan && dc.clan.tag ? String(dc.clan.tag).trim().slice(0, 8) : '';
           return {
             ...prev,
             avatar: dc.avatarUrl || prev.avatar,
             avatarFrame: dc.decorationUrl || prev.avatarFrame,
+            discordTag: prev.discordTag || dcClanTag,
             coverImage: dc.bannerUrl && (!prev.coverImage || isDc(prev.coverImage)) ? dc.bannerUrl : prev.coverImage,
             backgroundImage: dc.bannerUrl && (!prev.backgroundImage || isDc(prev.backgroundImage)) ? dc.bannerUrl : prev.backgroundImage
           };
@@ -524,7 +532,8 @@ export default function ProfileEditor() {
         setOtherSettings((prev) => ({
           ...prev,
           useDiscordAvatar: true,
-          ...(dc.decorationUrl ? { discordAvatarDecoration: true } : {})
+          ...(dc.decorationUrl ? { discordAvatarDecoration: true } : {}),
+          ...(dc.clan && dc.clan.tag ? { showDiscordTag: true } : {})
         }));
         notifySuccess(
           L(
@@ -665,6 +674,7 @@ export default function ProfileEditor() {
             effect: formData.effect,
             splashEnabled: splashCursor.enabled || Boolean(cursorFx.id),
             blobEnabled: blobCursor.enabled,
+            onekoEnabled: Boolean(otherSettings.onekoEnabled),
             backgroundVideo: formData.backgroundVideo,
             linkCount: countLinks(formData.socialLinks, customLinks)
           },
@@ -717,6 +727,8 @@ export default function ProfileEditor() {
         website: String(formData.website || ''),
         avatar: String(formData.avatar || ''),
         avatarFrame: otherSettings.discordAvatarDecoration ? String(formData.avatarFrame || '') : '',
+        discordTag: String(formData.discordTag || '').trim().slice(0, 8),
+        onekoVariant: formData.onekoVariant === 'cat' ? 'cat' : 'bunny',
         coverImage: String(formData.coverImage || ''),
         backgroundImage: String(formData.backgroundImage || ''),
         backgroundVideo: String(formData.backgroundVideo || ''),
@@ -2338,6 +2350,26 @@ export default function ProfileEditor() {
                         </div>
 
                         <div className="other-toggle-item">
+                          <label>{L("Gắn Tag Discord", "Discord Server Tag")}</label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(otherSettings.showDiscordTag)}
+                            className={`guns-switch ${otherSettings.showDiscordTag ? 'on' : ''}`}
+                            onClick={() => {
+                              const next = !otherSettings.showDiscordTag;
+                              const dcClanTag = discordProfile?.clan?.tag ? String(discordProfile.clan.tag).trim().slice(0, 8) : '';
+                              if (next && !formData.discordTag && dcClanTag) {
+                                setFormData((prev) => ({ ...prev, discordTag: dcClanTag }));
+                              }
+                              setOtherSettings((prev) => ({ ...prev, showDiscordTag: next }));
+                            }}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
+                        <div className="other-toggle-item">
                           <label>{L("Hiển thị liên kết", "Show Links")}</label>
                           <button
                             type="button"
@@ -2350,7 +2382,95 @@ export default function ProfileEditor() {
                           </button>
                         </div>
 
+                        <div className="other-toggle-item">
+                          <label>
+                            {L("Thú cưng theo chuột (Oneko)", "Oneko Cursor Pet")}{' '}
+                            <DiamondIcon className="pro-diamond" />
+                          </label>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(otherSettings.onekoEnabled)}
+                            className={`guns-switch ${otherSettings.onekoEnabled ? 'on' : ''}`}
+                            onClick={() => {
+                              const next = !otherSettings.onekoEnabled;
+                              if (next && !askUpgrade(isPremium, L('Thú cưng theo chuột (Oneko)', 'Oneko Cursor Pet'), navigate, language)) {
+                                return;
+                              }
+                              setOtherSettings((prev) => ({ ...prev, onekoEnabled: next }));
+                            }}
+                          >
+                            <span className="switch-knob" />
+                          </button>
+                        </div>
+
                       </div>
+
+                      {otherSettings.onekoEnabled && (
+                        <div className="oneko-picker-row">
+                          <span className="oneko-picker-label">
+                            {L('Chọn thú cưng di chuyển theo chuột:', 'Choose cursor pet:')}
+                          </span>
+                          <div className="oneko-picker-pills">
+                            <button
+                              type="button"
+                              className={`oneko-pill-btn ${formData.onekoVariant !== 'cat' ? 'active' : ''}`}
+                              onClick={() => setFormData((prev) => ({ ...prev, onekoVariant: 'bunny' }))}
+                            >
+                              {L('Thỏ Pixel', 'Pixel Bunny')}
+                            </button>
+                            <button
+                              type="button"
+                              className={`oneko-pill-btn ${formData.onekoVariant === 'cat' ? 'active' : ''}`}
+                              onClick={() => setFormData((prev) => ({ ...prev, onekoVariant: 'cat' }))}
+                            >
+                              {L('Mèo Oneko', 'Oneko Cat')}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {otherSettings.showDiscordTag && (
+                        <div className="discord-tag-editor-row">
+                          <div className="custom-dark-field" style={{ flex: 1 }}>
+                            <label htmlFor="discord-tag-input">
+                              {L('Tag Discord (hiển thị kế bên tên người dùng)', 'Discord Tag (shown next to your name)')}
+                            </label>
+                            <div className="dark-input-box">
+                              <input
+                                id="discord-tag-input"
+                                type="text"
+                                name="discordTag"
+                                maxLength={8}
+                                value={formData.discordTag || ''}
+                                onChange={handleChange}
+                                placeholder={discordProfile?.clan?.tag || 'VD: KON, DEV, VIP'}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="discord-tag-preview-wrap">
+                            <span className="discord-tag-preview-label">{L('Xem trước', 'Preview')}</span>
+                            <div className="discord-tag-preview-line">
+                              <span className="discord-tag-preview-name">{formData.displayName || formData.username || 'KonOne'}</span>
+                              <span className="discord-name-tag">
+                                {discordProfile?.clan?.identity_guild_id && discordProfile?.clan?.badge ? (
+                                  <img
+                                    src={`https://cdn.discordapp.com/clan-badges/${discordProfile.clan.identity_guild_id}/${discordProfile.clan.badge}.png?size=32`}
+                                    alt=""
+                                    className="discord-name-tag-ico"
+                                  />
+                                ) : (
+                                  <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                                    <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                                  </svg>
+                                )}
+                                <span>{(formData.discordTag || discordProfile?.clan?.tag || 'TAG').trim()}</span>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </section>
 
@@ -4026,6 +4146,23 @@ export default function ProfileEditor() {
                                   }
                                   alt=""
                                   className="demo-audio-thumb"
+                                  onLoad={(e) => {
+                                    if (
+                                      demoYoutubeId &&
+                                      !e.currentTarget.dataset.fallback &&
+                                      e.currentTarget.naturalWidth === 120 &&
+                                      e.currentTarget.naturalHeight === 90
+                                    ) {
+                                      e.currentTarget.dataset.fallback = '1';
+                                      e.currentTarget.src = formData.avatar || '/logo-konone-v1.png';
+                                    }
+                                  }}
+                                  onError={(e) => {
+                                    if (!e.currentTarget.dataset.fallback) {
+                                      e.currentTarget.dataset.fallback = '1';
+                                      e.currentTarget.src = formData.avatar || '/logo-konone-v1.png';
+                                    }
+                                  }}
                                 />
                                 <div className="demo-audio-main">
                                   <div className="demo-audio-title" style={{ color: textColor }}>

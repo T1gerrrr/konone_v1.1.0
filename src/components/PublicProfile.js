@@ -23,10 +23,11 @@ import WakeSlider from './WakeSlider';
 import SplashCursor from './SplashCursor';
 import BlobCursor from './BlobCursor';
 import CursorFx from './CursorFx';
+import OnekoPet from './OnekoPet';
 import { isDirectVideoUrl, isDirectMediaUrl, trackNameFromUrl } from '../utils/video';
 import { RevealText, TypeText } from './ProfileTextFx';
 import { dateKey } from '../utils/dateKey';
-import { musicBoxSyncStyle } from '../utils/color';
+import { musicBoxSyncStyle, extractAccentFromImages } from '../utils/color';
 import GamePresence from './GamePresence';
 import WebAboutAdvanced from './WebAboutAdvanced';
 import { PREMIUM_LAYOUTS, FREE_LINK_LIMIT, isPremiumActive } from '../constants/premium';
@@ -56,6 +57,7 @@ function applyFreePlan(p) {
     splashCursor: p.splashCursor ? { ...p.splashCursor, enabled: false } : p.splashCursor,
     blobCursor: p.blobCursor ? { ...p.blobCursor, enabled: false } : p.blobCursor,
     cursorFx: p.cursorFx ? { ...p.cursorFx, id: '' } : p.cursorFx,
+    otherSettings: p.otherSettings ? { ...p.otherSettings, onekoEnabled: false } : p.otherSettings,
     socialLinks,
     customLinks
   };
@@ -99,7 +101,27 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [syncedAccent, setSyncedAccent] = useState(null);
   const viewCountUpdated = useRef(false);
+
+  // Tự động trích xuất màu chủ đạo từ avatar hoặc banner để đồng bộ các icon/thanh điều khiển góc dưới
+  const accentAvatar = profile?.avatar || '';
+  const accentCover = profile?.coverImage || '';
+  const accentBg = profile?.backgroundImage || '';
+  useEffect(() => {
+    let cancelled = false;
+    const sources = [accentAvatar, accentCover, accentBg].filter(Boolean);
+    if (!sources.length) {
+      setSyncedAccent(null);
+      return undefined;
+    }
+    extractAccentFromImages(sources).then((hex) => {
+      if (!cancelled) setSyncedAccent(hex);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accentAvatar, accentCover, accentBg]);
 
   // Ẩn toàn bộ thanh cuộn khi đang ở trang hồ sơ public
   useEffect(() => {
@@ -528,25 +550,6 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     }
   }, [volume]);
 
-  // Rời tab thì tạm dừng, quay lại thì phát tiếp
-  useEffect(() => {
-    const onVisibility = () => {
-      const p = window.youtubePlayer;
-      if (!p || typeof p.pauseVideo !== 'function') return;
-      try {
-        if (document.hidden) {
-          if (isPlaying) p.pauseVideo();
-        } else if (wantPlayRef.current && !userPausedRef.current) {
-          p.playVideo();
-        }
-      } catch (e) {
-        // ignore
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [isPlaying]);
-
   // Desktop: nhấn phím Enter/Space để vào trang (như bấm nút Click)
   useEffect(() => {
     if (!showEnterOverlay) return undefined;
@@ -603,11 +606,10 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     }
   }
 
-  // Tiêu đề tab trình duyệt = tên người dùng (có hiệu ứng gõ chữ nếu bật "Tiêu đề chuyển động")
+  // Tiêu đề tab trình duyệt: rút gọn "@DisplayName | KonOne" với hiệu ứng đánh máy + nhún nhảy
   const tabName = profile?.username || '';
   const tabDisplay = profile?.displayName || '';
   const tabHidden = Boolean(profile?.isHidden) && !(currentUser && currentUser.uid === profile?.userId);
-  const tabAnimated = Boolean(profile?.otherSettings?.animatedTitle);
   useEffect(() => {
     if (isPreview) return undefined;
     const original = document.title;
@@ -617,40 +619,91 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         document.title = original;
       };
     }
-    const full = tabDisplay && tabDisplay.toLowerCase() !== tabName ? `${tabDisplay} (@${tabName})` : `@${tabName}`;
+
+    const handle = `@${(tabDisplay || tabName).trim()}`;
+    const full = `${handle} | KonOne`;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!tabAnimated || reduce) {
-      document.title = `${full} | KonOne`;
+    if (reduce) {
+      document.title = full;
       return () => {
         document.title = original;
       };
     }
-    // Gõ từng ký tự, giữ một lúc, xoá rồi lặp lại
-    let i = 0;
-    let dir = 1;
-    let hold = 0;
+
+    // Tạo hiệu ứng "nhún nhảy" trên từng ký tự chữ của handle (sóng chữ hoa/thường kết hợp nhịp)
+    const bounceFrame = (step) => {
+      const chars = [...handle];
+      const letterIdx = [];
+      chars.forEach((ch, idx) => {
+        if (/[a-zA-ZÀ-ỹ]/.test(ch)) letterIdx.push(idx);
+      });
+      if (!letterIdx.length) return full;
+      const activePos = letterIdx[step % letterIdx.length];
+      const bounced = chars
+        .map((ch, idx) => {
+          if (idx === activePos) {
+            return ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
+          }
+          return ch;
+        })
+        .join('');
+      const sep = step % 2 === 0 ? '│' : '┃';
+      return `${bounced} ${sep} KonOne`;
+    };
+
+    // Chu trình: Đánh máy -> Nhún nhảy -> Xóa ngược -> Lặp lại
+    let phase = 'type'; // 'type' | 'bounce' | 'erase'
+    let i = 1;
+    let bounceStep = 0;
+    const maxBounce = Math.max(8, Math.min(14, handle.length + 3));
+    let pauseTicks = 0;
+
+    document.title = `${full.slice(0, 1)}▎`;
+
     const timer = setInterval(() => {
-      if (hold > 0) {
-        hold -= 1;
+      if (pauseTicks > 0) {
+        pauseTicks -= 1;
         return;
       }
-      i += dir;
-      if (i >= full.length) {
-        i = full.length;
-        dir = -1;
-        hold = 12;
-      } else if (i <= 1) {
-        i = 1;
-        dir = 1;
-        hold = 3;
+
+      if (phase === 'type') {
+        i += 1;
+        if (i >= full.length) {
+          i = full.length;
+          document.title = full;
+          phase = 'bounce';
+          bounceStep = 0;
+          pauseTicks = 2;
+        } else {
+          document.title = `${full.slice(0, i)}▎`;
+        }
+      } else if (phase === 'bounce') {
+        if (bounceStep >= maxBounce) {
+          document.title = full;
+          phase = 'erase';
+          pauseTicks = 3;
+        } else {
+          document.title = bounceFrame(bounceStep);
+          bounceStep += 1;
+        }
+      } else {
+        i -= 1;
+        if (i <= 1) {
+          i = 1;
+          document.title = `${full.slice(0, 1)}▎`;
+          phase = 'type';
+          pauseTicks = 2;
+        } else {
+          document.title = `${full.slice(0, i)}▎`;
+        }
       }
-      document.title = full.slice(0, i);
-    }, 180);
+    }, 170);
+
     return () => {
       clearInterval(timer);
       document.title = original;
     };
-  }, [tabName, tabDisplay, tabHidden, tabAnimated, isPreview]);
+  }, [tabName, tabDisplay, tabHidden, isPreview]);
 
   // Apply custom cursor if available
   useEffect(() => {
@@ -1116,16 +1169,32 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         />
       )}
 
-      {youtubeVideoId && profile.otherSettings?.volumeControl !== false && (
+      {!isPreview && profile.otherSettings?.onekoEnabled && (
+        <OnekoPet variant={profile.onekoVariant === 'cat' ? 'cat' : 'bunny'} />
+      )}
+
+      {youtubeVideoId && profile.otherSettings?.volumeControl !== false && (() => {
+        const bottomAccent = syncedAccent || profile.discord?.bannerColor || profile.musicAccentColor || profile.iconColor || '#f5f5f5';
+        return (
         <div
           className="music-controls"
           onMouseEnter={() => setShowVolumeControl(true)}
           onMouseLeave={() => setShowVolumeControl(false)}
         >
-          <div className="music-controls-wrapper">
+          <div
+            className="music-controls-wrapper"
+            style={{
+              borderColor: `${bottomAccent}44`,
+              boxShadow: `0 8px 24px rgba(0, 0, 0, 0.42), 0 0 16px ${bottomAccent}22`
+            }}
+          >
             <div
               className={`wake-volume-popover ${showVolumeControl ? 'is-open' : ''}`}
               aria-hidden={!showVolumeControl}
+              style={{
+                borderColor: `${bottomAccent}38`,
+                color: bottomAccent
+              }}
             >
               <WakeSlider
                 value={volume}
@@ -1137,8 +1206,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                 height={44}
                 restHeight={10}
                 gap={4}
-                fillColor="#f5f5f5"
-                trackColor="#27272a"
+                fillColor={bottomAccent}
+                crestColor={bottomAccent}
+                trackColor="rgba(255, 255, 255, 0.16)"
                 sensitivity={1}
                 reach={6}
                 skew={0.6}
@@ -1155,6 +1225,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
               type="button"
               onClick={toggleMusic}
               className={`music-toggle-btn ${isSoundOn ? 'is-playing' : 'is-muted'}`}
+              style={{ color: isSoundOn ? bottomAccent : `${bottomAccent}88` }}
               aria-label={isSoundOn ? L('Tắt âm thanh', 'Mute audio') : L('Bật âm thanh', 'Unmute audio')}
               aria-pressed={isSoundOn}
               title={isSoundOn ? L('Tắt nhạc', 'Pause music') : L('Bật nhạc', 'Play music')}
@@ -1175,7 +1246,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
             </button>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Profile Content - Centered Card */}
       <div className={`profile-container ${profile.layout === 'lanyard' ? 'lanyard-mode' : ''} ${profile.layout === 'web' ? 'web-mode' : ''}`.trim()}>
@@ -1239,26 +1311,49 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                 )}
               </div>
 
-              {/* 2. Display Name / Username with Neon Glow */}
-              <h1
-                className="guns-basic-username"
-                style={{
-                  color: effectiveTextColor,
-                  fontFamily: profile.textFontFamily || 'inherit',
-                  textShadow:
-                    glowOn.username !== false
-                      ? `0 0 16px ${effectiveTextColor}aa, 0 0 30px ${effectiveTextColor}44`
-                      : profile.text3DEffect
-                        ? '3px 3px 0px rgba(0,0,0,0.35), 6px 6px 0px rgba(0,0,0,0.2)'
-                        : 'none'
-                }}
-              >
-                <RevealText
-                  text={profile.displayName || profile.username || 'KonOne'}
-                  play={!showEnterOverlay}
-                  delay={150}
-                />
-              </h1>
+              {/* 2. Display Name / Username with Neon Glow + Optional Discord Tag */}
+              <div className="guns-basic-name-row">
+                <h1
+                  className="guns-basic-username"
+                  style={{
+                    color: effectiveTextColor,
+                    fontFamily: profile.textFontFamily || 'inherit',
+                    textShadow:
+                      glowOn.username !== false
+                        ? `0 0 16px ${effectiveTextColor}aa, 0 0 30px ${effectiveTextColor}44`
+                        : profile.text3DEffect
+                          ? '3px 3px 0px rgba(0,0,0,0.35), 6px 6px 0px rgba(0,0,0,0.2)'
+                          : 'none'
+                  }}
+                >
+                  <RevealText
+                    text={profile.displayName || profile.username || 'KonOne'}
+                    play={!showEnterOverlay}
+                    delay={150}
+                  />
+                </h1>
+                {profile.otherSettings?.showDiscordTag && (() => {
+                  const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
+                  const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
+                  if (!tagText) return null;
+                  const badgeUrl =
+                    dcClan?.identity_guild_id && dcClan?.badge
+                      ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
+                      : '';
+                  return (
+                    <span className="discord-name-tag" title={`Discord Tag: ${tagText}`}>
+                      {badgeUrl ? (
+                        <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
+                      ) : (
+                        <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                          <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                        </svg>
+                      )}
+                      <span>{tagText}</span>
+                    </span>
+                  );
+                })()}
+              </div>
 
               {/* 3. Badges Pill dưới Avatar & Tên (Icon Kim cương tự hiện khi có Premium + Danh hiệu Admin cấp) */}
               {profileBadges.length > 0 && (
@@ -1531,6 +1626,28 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                       />
                     </h1>
 
+                    {profile.otherSettings?.showDiscordTag && (() => {
+                      const dcClan = profile.discord?.clan || profile.discord?.raw?.clan || profile.discord?.raw?.primary_guild || null;
+                      const tagText = String(profile.discordTag || dcClan?.tag || '').trim().slice(0, 8);
+                      if (!tagText) return null;
+                      const badgeUrl =
+                        dcClan?.identity_guild_id && dcClan?.badge
+                          ? `https://cdn.discordapp.com/clan-badges/${dcClan.identity_guild_id}/${dcClan.badge}.png?size=32`
+                          : '';
+                      return (
+                        <span className="discord-name-tag web-discord-tag" title={`Discord Tag: ${tagText}`}>
+                          {badgeUrl ? (
+                            <img src={badgeUrl} alt="" className="discord-name-tag-ico" />
+                          ) : (
+                            <svg className="discord-name-tag-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                              <path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.9a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z" />
+                            </svg>
+                          )}
+                          <span>{tagText}</span>
+                        </span>
+                      );
+                    })()}
+
                     <span className="web-hero-divider-bar">|</span>
 
                     {profileBadges.length > 0 && (
@@ -1584,6 +1701,10 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
               <a
                 href={`#${webNextSectionId}`}
                 className={`web-scroll-down-cta ${scrolled ? 'is-hidden' : ''}`}
+                style={{
+                  color: syncedAccent || profile.discord?.bannerColor || profile.iconColor || '#ffffff',
+                  filter: `drop-shadow(0 0 10px ${(syncedAccent || profile.discord?.bannerColor || profile.iconColor || '#ffffff')}66)`
+                }}
                 aria-label={language === 'vi' ? 'Cuộn xuống' : 'Scroll down'}
               >
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1765,9 +1886,31 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
           }}
         >
           <img
-            src={`https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`}
+            src={
+              ytMusicId
+                ? `https://img.youtube.com/vi/${ytMusicId}/hqdefault.jpg`
+                : profile.avatar || '/logo-konone-v1.png'
+            }
             alt={L("Ảnh bìa nhạc", "Audio Thumbnail")}
             className="guns-audio-thumb"
+            onLoad={(e) => {
+              // YouTube trả về ảnh xám placeholder đúng kích thước 120x90 khi video không có ảnh bìa
+              if (
+                ytMusicId &&
+                !e.currentTarget.dataset.fallback &&
+                e.currentTarget.naturalWidth === 120 &&
+                e.currentTarget.naturalHeight === 90
+              ) {
+                e.currentTarget.dataset.fallback = '1';
+                e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+              }
+            }}
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fallback) {
+                e.currentTarget.dataset.fallback = '1';
+                e.currentTarget.src = profile.avatar || '/logo-konone-v1.png';
+              }
+            }}
           />
 
           <div className="guns-audio-main">
@@ -1860,7 +2003,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       )}
 
       {/* View Count - Bottom Left */}
-      {profile.viewCount !== undefined && (
+      {profile.viewCount !== undefined && (() => {
+        const viewAccent = syncedAccent || profile.discord?.bannerColor || profile.musicAccentColor || profile.iconColor || 'rgba(255, 255, 255, 0.85)';
+        return (
         <div
           className="profile-views-bottom-left"
           style={{
@@ -1868,24 +2013,30 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
             bottom: '20px',
             left: '20px',
             fontSize: '14px',
-            color: 'rgba(255, 255, 255, 0.8)',
+            color: viewAccent,
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(0, 0, 0, 0.4)',
+            background: 'rgba(14, 14, 18, 0.72)',
+            border: `1px solid ${syncedAccent ? `${syncedAccent}38` : 'rgba(255, 255, 255, 0.12)'}`,
             padding: '8px 12px',
             borderRadius: '20px',
-            backdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
             zIndex: 10,
-            boxShadow: '0 2px 10px rgba(0, 0, 0, 0.3)'
+            boxShadow: syncedAccent
+              ? `0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px ${syncedAccent}1f`
+              : '0 2px 10px rgba(0, 0, 0, 0.3)'
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
           <span>{profile.viewCount.toLocaleString()}</span>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
