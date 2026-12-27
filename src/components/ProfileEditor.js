@@ -34,6 +34,7 @@ import SlideCommit from './SlideCommit';
 import { musicBoxSyncStyle } from '../utils/color';
 import GamePresence from './GamePresence';
 import LiveDemoPanel from './LiveDemoPanel';
+import RobotGuide from './RobotGuide';
 import { ONEKO_PETS, OnekoPetIcon, normalizeOnekoVariant } from './OnekoPet';
 import { DiscordTagBadgeIcon, resolveDiscordClan } from '../utils/discordTag';
 import { GAME_PRESETS, isHttpUrl } from '../constants/games';
@@ -1158,7 +1159,7 @@ export default function ProfileEditor() {
 
   const renderAssetsUploaderSection = () => (
     <section className="guns-section">
-      <div className="section-head-2d">
+      <div className="section-head-2d" data-guide-section="assets">
         <h2 className="guns-section-title">{L('Assets Uploader · Hình ảnh & Media', 'Assets Uploader')}</h2>
       </div>
       <div className="guns-panel">
@@ -1985,7 +1986,7 @@ export default function ProfileEditor() {
                   {renderAssetsUploaderSection()}
 
                   {/* ================= SECTION 2: GENERAL CUSTOMIZATION ================= */}
-                  <section className="guns-section">
+                  <section className="guns-section" data-guide-section="general">
                     <h2 className="guns-section-title">{L("Tùy chỉnh chung", "General Customization")}</h2>
                     <div className="guns-panel">
                       <div className="general-custom-grid">
@@ -4401,6 +4402,55 @@ export default function ProfileEditor() {
           )}
         </form>
       </main>
+
+      {/* Linh vật Robot hướng dẫn từng bước trong trang chỉnh sửa (tự chuyển bước khi nhập xong, có nút Bỏ qua để ẩn luôn) */}
+      <RobotGuide
+        uid={currentUser?.uid}
+        scope="editor"
+        L={L}
+        steps={[
+          {
+            id: 'ed-avatar',
+            title: L('Bước 1 · Thêm Ảnh đại diện', 'Step 1 · Add Avatar'),
+            text: L(
+              'Bấm vào ô Ảnh đại diện trong khung Assets Uploader để tải ảnh lên (hoặc liên kết Discord để lấy tự động).',
+              'Click the Avatar box in Assets Uploader to upload a photo (or sync from Discord).'
+            ),
+            done: Boolean(formData.avatar),
+            targetSelector: '[data-guide-section="assets"]'
+          },
+          {
+            id: 'ed-media',
+            title: L('Bước 2 · Hình nền & Âm thanh', 'Step 2 · Background & Audio'),
+            text: L(
+              'Thêm Hình nền hoặc gắn link Âm thanh yêu thích để hồ sơ của bạn nổi bật hơn ngay trên khung Demo bên phải.',
+              'Add a Background or Audio link to bring your page to life in the Live Demo.'
+            ),
+            done: Boolean(formData.backgroundImage || formData.backgroundVideo || formData.musicUrl),
+            targetSelector: '[data-guide-section="assets"]'
+          },
+          {
+            id: 'ed-bio',
+            title: L('Bước 3 · Viết Mô tả & Hiệu ứng', 'Step 3 · Bio & Effects'),
+            text: L(
+              'Nhập vài dòng Mô tả về bản thân, chỉnh độ mờ thẻ, hiệu ứng tên hoặc thử chọn 1 Mẫu nhanh bên dưới khung Demo!',
+              'Write a short Bio, tweak card opacity/blur, name effects, or try a Quick Preset below the Demo!'
+            ),
+            done: Boolean(String(formData.bio || '').trim()),
+            targetSelector: '[data-guide-section="general"]'
+          },
+          {
+            id: 'ed-save',
+            title: L('Bước 4 · Lưu hồ sơ của bạn', 'Step 4 · Save your profile'),
+            text: L(
+              'Mọi thứ đã trông rất ổn rồi! Bấm nút Lưu ở thanh trên cùng để xuất bản trang hồ sơ công khai nhé.',
+              'Looking great! Click Save on the top bar to publish your public profile.'
+            ),
+            done: false,
+            targetSelector: '.editor-sticky-bar, .editor-top-bar'
+          }
+        ]}
+      />
     </div>
   );
 }

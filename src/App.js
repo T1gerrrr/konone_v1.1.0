@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { FEATURES } from './constants/features';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
@@ -10,7 +10,6 @@ import Register from './components/Register';
 import { AuthShell } from './components/AuthLayout';
 import VerifyEmail from './components/VerifyEmail';
 import LegalPage from './components/LegalPage';
-import ChatWidget from './components/ChatWidget';
 import ClickSpark from './components/ClickSpark';
 import NotifyHost from './notify/NotifyHost';
 import Dashboard from './components/Dashboard';
@@ -27,12 +26,6 @@ import LinksPage from './components/LinksPage';
 import Leaderboard from './components/Leaderboard';
 import ClaimUsernameBar from './components/ClaimUsernameBar';
 import './App.css';
-
-// Trang chủ không hiển thị boxchat
-function HideOnHome({ children }) {
-  const { pathname } = useLocation();
-  return pathname === '/' ? null : children;
-}
 
 function App() {
   return (
@@ -139,7 +132,6 @@ function App() {
               <Route path="/edit-layout" element={<Navigate to="/profile-template" replace />} />
               <Route path="/:username" element={<PublicProfile />} />
             </Routes>
-            <HideOnHome><ChatWidget /></HideOnHome>
             <ClaimUsernameBar />
             <NotifyHost />
           </div>

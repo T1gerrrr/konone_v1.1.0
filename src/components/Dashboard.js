@@ -12,6 +12,7 @@ import { FEATURES } from '../constants/features';
 import AccountSettings from './AccountSettings';
 import { notifyError, notifySuccess } from '../notify/notify';
 import UserMenu from './UserMenu';
+import RobotGuide from './RobotGuide';
 import './Dashboard.css';
 
 const Icon = {
@@ -642,6 +643,31 @@ export default function Dashboard() {
           )}
         </div>
       </main>
+      {/* Linh vật Robot hướng dẫn trên Dashboard (có nút Bỏ qua để ẩn vĩnh viễn) */}
+      <RobotGuide
+        uid={currentUser?.uid}
+        scope="dashboard"
+        L={L}
+        steps={[
+          {
+            id: 'db-profile-bar',
+            title: L('Chào mừng bạn đến KonOne!', 'Welcome to KonOne!'),
+            text: profile?.username
+              ? L(
+                'Kiểm tra lại Username & Display Name của bạn ở khung trên, sau đó bấm "Chỉnh sửa hồ sơ" để bắt đầu trang trí trang cá nhân nhé!',
+                'Check your Username & Display Name above, then click "Edit profile" to start customizing your page!'
+              )
+              : L(
+                'Hãy tạo Username cho hồ sơ của bạn rồi bấm "Tạo hồ sơ" để vào trang chỉnh sửa giao diện nhé!',
+                'Set your profile Username and click "Create profile" to customize your page!'
+              ),
+            done: false,
+            targetSelector: '.db-profile-bar, .db-card',
+            actionLabel: profile?.username ? L('Chỉnh sửa ngay', 'Edit now') : L('Tạo hồ sơ', 'Create'),
+            onAction: () => navigate('/edit-profile')
+          }
+        ]}
+      />
     </div>
   );
 }
