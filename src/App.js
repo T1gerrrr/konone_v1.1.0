@@ -25,6 +25,7 @@ import ProfileTemplate from './components/ProfileTemplate';
 import TemplateView from './components/TemplateView';
 import LinksPage from './components/LinksPage';
 import Leaderboard from './components/Leaderboard';
+import ClaimUsernameBar from './components/ClaimUsernameBar';
 import './App.css';
 
 // Trang chủ không hiển thị boxchat
@@ -139,6 +140,7 @@ function App() {
               <Route path="/:username" element={<PublicProfile />} />
             </Routes>
             <HideOnHome><ChatWidget /></HideOnHome>
+            <ClaimUsernameBar />
             <NotifyHost />
           </div>
           </ClickSpark>
