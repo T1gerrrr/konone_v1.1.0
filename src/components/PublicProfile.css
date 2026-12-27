@@ -2437,8 +2437,12 @@ body.pp-hide-scrollbar::-webkit-scrollbar,
   will-change: transform;
 }
 
-.is-tilt-3d.profile-card-3d:hover {
-  animation: none;
+/* Tắt animation fadeInUp & transition transform trên thẻ 3D để không bị phát lại khi rời chuột sang khung nhạc */
+.is-tilt-3d.profile-card-3d,
+.is-tilt-3d.guns-basic-card,
+.is-tilt-3d.guns-audio-player-card {
+  animation: none !important;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease !important;
 }
 
 .is-tilt-3d .guns-basic-avatar-wrap,
@@ -2460,6 +2464,26 @@ body.pp-hide-scrollbar::-webkit-scrollbar,
 }
 
 .is-tilt-3d .guns-basic-socials-row,
+.is-tilt-3d .guns-basic-socials,
+.is-tilt-3d .outside-card-socials,
+.is-tilt-3d .social-icons,
 .is-tilt-3d .web-hero-socials {
   transform: translate3d(calc(var(--tilt-px) * 0.65px), calc(var(--tilt-py) * 0.65px), 0);
+}
+
+.outside-socials-tilt-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.is-tilt-3d .guns-audio-thumb {
+  transform: translate3d(calc(var(--tilt-px) * 0.6px), calc(var(--tilt-py) * 0.6px), 0);
+}
+
+.is-tilt-3d .guns-audio-main,
+.is-tilt-3d .guns-audio-controls {
+  transform: translate3d(calc(var(--tilt-px) * 0.4px), calc(var(--tilt-py) * 0.4px), 0);
 }

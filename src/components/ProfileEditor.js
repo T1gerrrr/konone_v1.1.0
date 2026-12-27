@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useNavigate, Link } from 'react-router-dom';
@@ -33,6 +33,7 @@ import { BackgroundEffectModal, UsernameEffectModal, BACKGROUND_EFFECTS } from '
 import SlideCommit from './SlideCommit';
 import { musicBoxSyncStyle } from '../utils/color';
 import GamePresence from './GamePresence';
+import LiveDemoPanel from './LiveDemoPanel';
 import { GAME_PRESETS, isHttpUrl } from '../constants/games';
 import { ABOUT_ROLES, ABOUT_TAGS_BY_ROLE, ABOUT_TIMEZONES, resolveAboutTag, tagIconUrl } from '../constants/aboutTags';
 import { notifyError, notifySuccess, confirmDialog } from '../notify/notify';
@@ -248,6 +249,7 @@ export default function ProfileEditor() {
     avatarFrame: '',
     discordTag: '',
     onekoVariant: 'bunny',
+    usernameEffect: 'none',
     coverImage: '',
     backgroundImage: '',
     backgroundVideo: '',
@@ -337,6 +339,7 @@ export default function ProfileEditor() {
             avatarFrame: profileData.avatarFrame || '',
             discordTag: profileData.discordTag || '',
             onekoVariant: profileData.onekoVariant === 'cat' ? 'cat' : 'bunny',
+            usernameEffect: profileData.usernameEffect || 'none',
             coverImage: profileData.coverImage || '',
             backgroundImage: profileData.backgroundImage || '',
             backgroundVideo: profileData.backgroundVideo || '',
@@ -730,6 +733,7 @@ export default function ProfileEditor() {
         avatarFrame: otherSettings.discordAvatarDecoration ? String(formData.avatarFrame || '') : '',
         discordTag: String(formData.discordTag || '').trim().slice(0, 8),
         onekoVariant: formData.onekoVariant === 'cat' ? 'cat' : 'bunny',
+        usernameEffect: String(formData.usernameEffect || 'none'),
         coverImage: String(formData.coverImage || ''),
         backgroundImage: String(formData.backgroundImage || ''),
         backgroundVideo: String(formData.backgroundVideo || ''),
@@ -970,6 +974,58 @@ export default function ProfileEditor() {
   }
 
   const profileLink = formData.username ? `${window.location.origin}/${formData.username}` : null;
+
+  // Dữ liệu hồ sơ xem trước trực tiếp 1:1 (dùng chính PublicProfile thật ở khung Demo bên phải)
+  const livePreviewProfile = useMemo(
+    () => ({
+      ...formData,
+      ...adminBadgeData,
+      username: formData.username || 'konone',
+      displayName: formData.displayName || formData.username || 'KonOne',
+      avatarFrame: otherSettings.discordAvatarDecoration ? formData.avatarFrame : '',
+      discord: discordProfile || null,
+      profileOpacity,
+      profileBlur,
+      textFontFamily,
+      text3DEffect,
+      glowSettings,
+      textColor,
+      bgColor,
+      iconColor,
+      profileGradient,
+      socialPosition,
+      customLinks,
+      otherSettings,
+      splashCursor,
+      blobCursor,
+      cursorFx,
+      viewCount,
+      isHidden: false,
+      isPremium: true,
+      premiumExpiresAt: new Date(Date.now() + 86400000)
+    }),
+    [
+      formData,
+      adminBadgeData,
+      discordProfile,
+      profileOpacity,
+      profileBlur,
+      textFontFamily,
+      text3DEffect,
+      glowSettings,
+      textColor,
+      bgColor,
+      iconColor,
+      profileGradient,
+      socialPosition,
+      customLinks,
+      otherSettings,
+      splashCursor,
+      blobCursor,
+      cursorFx,
+      viewCount
+    ]
+  );
   const linkedSocialEntries = Object.entries(formData.socialLinks || {}).filter(([, val]) =>
     Boolean(val && String(val).trim())
   );
@@ -1476,9 +1532,13 @@ export default function ProfileEditor() {
                           value={formData.cursorIcon}
                           onChange={(e) => setFormData((prev) => ({ ...prev, cursorIcon: e.target.value }))}
                         >
-                          <option value="">{L('Con trỏ mặc định', 'Default Cursor')}</option>
-                          <option value="https://raw.githubusercontent.com/T1gerrrr/konone/refs/heads/main/icon_1.png">KonOne Cursor 1</option>
+                          <option value="">{L('Chuột mặc định', 'Default Cursor')}</option>
+                          <option value="/cursors/dot.svg">{L('Dấu chấm tròn', 'Minimal Dot')}</option>
+                          <option value="/cursors/katana.svg">{L('Thanh kiếm Katana', 'Katana Blade')}</option>
+                          <option value="/cursors/sword.svg">{L('Thanh gươm', 'Knight Sword')}</option>
+                          <option value="/cursors/crosshair.svg">{L('Tâm ngắm Cyber', 'Cyber Crosshair')}</option>
                           <option value="/cursor.svg">{L('Con thỏ', 'Bunny')}</option>
+                          <option value="https://raw.githubusercontent.com/T1gerrrr/konone/refs/heads/main/icon_1.png">KonOne Cursor 1</option>
                         </select>
                       </div>
 
@@ -1858,8 +1918,8 @@ export default function ProfileEditor() {
                 </nav>
               </div>
 
-              {/* WORKSPACE: Tạm ẩn Demo Profile để tập trung vào không gian chỉnh sửa đồng bộ */}
-              <div className={`editor-workspace ${SHOW_DEMO_PROFILE ? '' : 'demo-hidden'}`}>
+              {/* WORKSPACE: Cột trái chỉnh sửa + Cột phải Demo Profile trực tiếp (Máy tính / Điện thoại) */}
+              <div className="editor-workspace editor-workspace--with-demo">
                 <div className="editor-left-pane">
                   {/* ================= SECTION 1: ASSETS UPLOADER ================= */}
                   {renderAssetsUploaderSection()}
@@ -2106,6 +2166,8 @@ export default function ProfileEditor() {
                         glowOn={Boolean(glowSettings.username)}
                         font={textFontFamily}
                         onFont={setTextFontFamily}
+                        usernameEffect={formData.usernameEffect || 'none'}
+                        onUsernameEffect={(val) => setFormData((prev) => ({ ...prev, usernameEffect: val }))}
                         text3D={text3DEffect}
                         onText3D={setText3DEffect}
                         nameScale={formData.nameScale}
@@ -3745,7 +3807,16 @@ export default function ProfileEditor() {
                   )}
                 </div>
 
-                {/* BÊN PHẢI: KHUNG DEMO PROFILE (Tạm ẩn theo yêu cầu — bật lại bằng SHOW_DEMO_PROFILE) */}
+                {/* BÊN PHẢI: KHUNG DEMO PROFILE TRỰC TIẾP 1:1 (MÁY TÍNH / ĐIỆN THOẠI) */}
+                <aside className="editor-right-live-demo">
+                  <LiveDemoPanel
+                    profile={livePreviewProfile}
+                    username={savedUsername || formData.username}
+                    L={L}
+                  />
+                </aside>
+
+                {/* Bản demo cũ (được thay bằng LiveDemoPanel ở trên) */}
                 {SHOW_DEMO_PROFILE && (
                   <aside className="editor-right-demo">
                     <div className="demo-panel-header">

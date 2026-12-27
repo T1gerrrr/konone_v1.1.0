@@ -1,4 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import './ProfileTextFx.css';
+
+export const USERNAME_EFFECTS = [
+  ['none', 'Mặc định', 'Default'],
+  ['typewriter', 'Đánh máy', 'Typewriter'],
+  ['sparkle', 'Nhấp nháy', 'Neon Blink'],
+  ['rainbow', 'Cầu vồng', 'Rainbow'],
+  ['glitch', 'Glitch Cyber', 'Cyber Glitch'],
+  ['wave', 'Nhún nhảy', 'Wave Bounce']
+];
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -76,4 +86,94 @@ export function TypeText({ text, play = true, delay = 0, speed = 38 }) {
       )}
     </span>
   );
+}
+
+function TypewriterLoop({ text, play = true, delay = 0 }) {
+  const full = String(text || '');
+  const [count, setCount] = useState(prefersReducedMotion() ? full.length : 0);
+
+  useEffect(() => {
+    if (!play) {
+      setCount(0);
+      return undefined;
+    }
+    if (prefersReducedMotion()) {
+      setCount(full.length);
+      return undefined;
+    }
+    let i = 0;
+    let dir = 1;
+    let hold = 0;
+    let timer;
+    const start = setTimeout(() => {
+      timer = setInterval(() => {
+        if (hold > 0) {
+          hold -= 1;
+          return;
+        }
+        i += dir;
+        if (i >= full.length) {
+          i = full.length;
+          dir = -1;
+          hold = 14;
+        } else if (i <= 0) {
+          i = 0;
+          dir = 1;
+          hold = 4;
+        }
+        setCount(i);
+      }, 115);
+    }, delay);
+    return () => {
+      clearTimeout(start);
+      clearInterval(timer);
+    };
+  }, [full, play, delay]);
+
+  return (
+    <span className="fx-name-type" aria-label={full}>
+      <span aria-hidden="true">{full.slice(0, count) || '\u00A0'}</span>
+      <span className="fx-name-caret" aria-hidden="true">|</span>
+    </span>
+  );
+}
+
+/**
+ * Hiển thị tên người dùng theo hiệu ứng đã chọn (none | typewriter | sparkle | rainbow | glitch | wave)
+ */
+export function NameEffectText({ text, effect = 'none', play = true, delay = 150 }) {
+  const full = String(text || '');
+  if (effect === 'typewriter') {
+    return <TypewriterLoop text={full} play={play} delay={delay} />;
+  }
+  if (effect === 'sparkle') {
+    return <span className="fx-name-sparkle">{full}</span>;
+  }
+  if (effect === 'rainbow') {
+    return <span className="fx-name-rainbow">{full}</span>;
+  }
+  if (effect === 'glitch') {
+    return (
+      <span className="fx-name-glitch" data-text={full}>
+        {full}
+      </span>
+    );
+  }
+  if (effect === 'wave') {
+    return (
+      <span className="fx-name-wave" aria-label={full}>
+        {Array.from(full).map((ch, i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="fx-name-wave-ch"
+            style={{ animationDelay: `${i * 75}ms` }}
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return <RevealText text={full} play={play} delay={delay} />;
 }

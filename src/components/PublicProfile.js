@@ -26,7 +26,7 @@ import BlobCursor from './BlobCursor';
 import CursorFx from './CursorFx';
 import OnekoPet from './OnekoPet';
 import { isDirectVideoUrl, isDirectMediaUrl, trackNameFromUrl } from '../utils/video';
-import { RevealText, TypeText } from './ProfileTextFx';
+import { NameEffectText, TypeText } from './ProfileTextFx';
 import { dateKey } from '../utils/dateKey';
 import { musicBoxSyncStyle, extractAccentFromImages } from '../utils/color';
 import GamePresence from './GamePresence';
@@ -106,6 +106,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   const [syncedAccent, setSyncedAccent] = useState(null);
   const viewCountUpdated = useRef(false);
   const tiltRef = useRef(null);
+  const outsideSocialsRef = useRef(null);
+  const audioCardRef = useRef(null);
   const profileRootRef = useRef(null);
   const introPlayedRef = useRef(false);
 
@@ -128,11 +130,11 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     };
   }, [accentAvatar, accentCover, accentBg]);
 
-  // Hiệu ứng nghiêng 3D nhẹ theo con trỏ chuột (GSAP) cho thẻ Basic & Hero WEB — mặc định bật, có thể tắt trong cài đặt
+  // Hiệu ứng nghiêng 3D nhẹ theo con trỏ chuột (GSAP) cho thẻ Basic, cụm Icon ngoài thẻ, Khung nhạc & Hero WEB
   const tiltEnabled = !isPreview && profile?.otherSettings?.tilt3D !== false && profile?.layout !== 'lanyard';
   useEffect(() => {
-    const el = tiltRef.current;
-    if (!tiltEnabled || !el || typeof window === 'undefined') return undefined;
+    const targets = [tiltRef.current, outsideSocialsRef.current, audioCardRef.current].filter(Boolean);
+    if (!tiltEnabled || !targets.length || typeof window === 'undefined') return undefined;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (reduced || coarse) return undefined;
@@ -141,26 +143,35 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     const maxDeg = isWeb ? 5.5 : 7.5; // Nghiêng nhẹ, mượt và sang
     const maxShift = isWeb ? 7 : 8;
 
-    gsap.set(el, { transformPerspective: 1000, transformOrigin: 'center center' });
-    const rotX = gsap.quickTo(el, 'rotationX', { duration: 0.45, ease: 'power3.out' });
-    const rotY = gsap.quickTo(el, 'rotationY', { duration: 0.45, ease: 'power3.out' });
-    const pxTo = gsap.quickTo(el, '--tilt-px', { duration: 0.45, ease: 'power3.out' });
-    const pyTo = gsap.quickTo(el, '--tilt-py', { duration: 0.45, ease: 'power3.out' });
+    const movers = targets.map((el) => {
+      gsap.set(el, { transformPerspective: 1000, transformOrigin: 'center center' });
+      return {
+        el,
+        rotX: gsap.quickTo(el, 'rotationX', { duration: 0.45, ease: 'power3.out' }),
+        rotY: gsap.quickTo(el, 'rotationY', { duration: 0.45, ease: 'power3.out' }),
+        pxTo: gsap.quickTo(el, '--tilt-px', { duration: 0.45, ease: 'power3.out' }),
+        pyTo: gsap.quickTo(el, '--tilt-py', { duration: 0.45, ease: 'power3.out' })
+      };
+    });
 
     const onMove = (e) => {
       const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-      rotY(nx * maxDeg);
-      rotX(-ny * maxDeg);
-      pxTo(nx * maxShift);
-      pyTo(ny * maxShift);
+      movers.forEach((m) => {
+        m.rotY(nx * maxDeg);
+        m.rotX(-ny * maxDeg);
+        m.pxTo(nx * maxShift);
+        m.pyTo(ny * maxShift);
+      });
     };
 
     const onReset = () => {
-      rotX(0);
-      rotY(0);
-      pxTo(0);
-      pyTo(0);
+      movers.forEach((m) => {
+        m.rotX(0);
+        m.rotY(0);
+        m.pxTo(0);
+        m.pyTo(0);
+      });
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -171,9 +182,11 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onReset);
       window.removeEventListener('blur', onReset);
-      gsap.set(el, { clearProps: 'transform,transformPerspective,transformOrigin,--tilt-px,--tilt-py' });
+      targets.forEach((el) => {
+        gsap.set(el, { clearProps: 'transform,transformPerspective,transformOrigin,--tilt-px,--tilt-py' });
+      });
     };
-  }, [tiltEnabled, profile?.layout]);
+  }, [tiltEnabled, profile?.layout, profile?.socialPosition, profile?.musicUrl]);
 
   // Gỡ lớp overlay Enter mượt sau khi hiệu ứng mờ dần kết thúc (440ms)
   useEffect(() => {
@@ -197,8 +210,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
     const avatar = q('.guns-basic-avatar-wrap, .web-hero-avatar-box');
     const nameRow = q('.guns-basic-name-row, .web-hero-title-row');
     const meta = q('.guns-basic-badges-pill, .guns-basic-bio, .web-hero-tagline');
-    const socials = q('.guns-basic-socials-row .social-icon, .web-hero-socials .social-icon, .guns-outside-socials-row .social-icon');
-    const extras = q('.gp-card, .guns-audio-player-box, .profile-views-bottom-left, .music-controls, .web-scroll-down-cta');
+    const socials = q('.guns-basic-socials-row .social-icon, .guns-basic-socials .social-icon, .outside-card-socials .social-icon, .web-hero-socials .social-icon, .guns-outside-socials-row .social-icon');
+    const extras = q('.gp-card, .guns-audio-player-card, .guns-audio-player-box, .profile-views-bottom-left, .music-controls, .web-scroll-down-cta');
 
     const allTargets = [...card, ...avatar, ...nameRow, ...meta, ...socials, ...extras];
     if (!allTargets.length) return undefined;
@@ -538,7 +551,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
 
     window.youtubePlayer = player;
     setPlayerReady(true);
-    if (!userPausedRef.current && wantPlayRef.current) player.playVideo();
+    if (!isPreview && !userPausedRef.current && wantPlayRef.current) player.playVideo();
 
     return () => {
       audio.removeEventListener('play', onPlay);
@@ -578,7 +591,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         height: '200',
         videoId: youtubeVideoId,
         playerVars: {
-          autoplay: 1,
+          autoplay: isPreview ? 0 : 1,
           controls: 0,
           modestbranding: 1,
           rel: 0,
@@ -604,8 +617,8 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
             }
             setPlayerReady(true);
             event.target.setVolume(volumeRef.current);
-            // Thử tự phát ngay khi vào trang
-            if (!userPausedRef.current) {
+            // Thử tự phát ngay khi vào trang (tắt ở chế độ xem trước Demo Profile)
+            if (!isPreview && !userPausedRef.current) {
               try {
                 event.target.playVideo();
               } catch (e) {
@@ -655,11 +668,11 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       if (window.youtubePlayer === player) window.youtubePlayer = null;
       mount.remove();
     };
-  }, [youtubeVideoId, isDirectMusic]);
+  }, [youtubeVideoId, isDirectMusic, isPreview]);
 
   // Nếu tự phát bị chặn: phát ở lần tương tác đầu tiên (desktop + mobile)
   useEffect(() => {
-    if (!youtubeVideoId || isPlaying) return undefined;
+    if (isPreview || !youtubeVideoId || isPlaying) return undefined;
     const onFirstGesture = (e) => {
       if (userPausedRef.current) return;
       // Không chặn / kích hoạt trùng khi người dùng bấm trực tiếp vào cụm nút âm lượng
@@ -858,24 +871,28 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
         existingStyle.remove();
       }
 
+      // Mũi kiếm / gươm nằm ở góc trên-trái (2 2), các con trỏ tròn nằm ở tâm (16 16)
+      const isPointed = /\/cursors\/(katana|sword)\.svg$/i.test(profile.cursorIcon);
+      const hot = isPointed ? '2 2' : '16 16';
+
       // Apply cursor to the entire document body when on this page
-      document.body.style.cursor = `url(${profile.cursorIcon}) 16 16, auto`;
+      document.body.style.cursor = `url(${profile.cursorIcon}) ${hot}, auto`;
 
       // Also apply to all elements in public-profile with higher specificity
       const style = document.createElement('style');
       style.id = 'custom-cursor-style';
       style.textContent = `
         body {
-          cursor: url(${profile.cursorIcon}) 16 16, auto !important;
+          cursor: url(${profile.cursorIcon}) ${hot}, auto !important;
         }
         .public-profile,
         .public-profile * {
-          cursor: url(${profile.cursorIcon}) 16 16, auto !important;
+          cursor: url(${profile.cursorIcon}) ${hot}, auto !important;
         }
         .public-profile button,
         .public-profile a,
         .public-profile input[type="range"] {
-          cursor: url(${profile.cursorIcon}) 16 16, pointer !important;
+          cursor: url(${profile.cursorIcon}) ${hot}, pointer !important;
         }
       `;
       document.head.appendChild(style);
@@ -1477,8 +1494,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                           : 'none'
                   }}
                 >
-                  <RevealText
+                  <NameEffectText
                     text={profile.displayName || profile.username || 'KonOne'}
+                    effect={profile.usernameEffect || 'none'}
                     play={!showEnterOverlay}
                     delay={150}
                   />
@@ -1770,8 +1788,9 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
                             : 'none'
                       }}
                     >
-                      <RevealText
+                      <NameEffectText
                         text={profile.displayName || profile.username || 'KonOne'}
+                        effect={profile.usernameEffect || 'none'}
                         play={!showEnterOverlay}
                         delay={150}
                       />
@@ -2017,12 +2036,20 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       </div>
 
       {/* Social Links Icons Outside Card */}
-      {!isInsideSocial && renderSocialIconsBlock('outside-card-socials guns-glow-socials')}
+      {!isInsideSocial && (
+        <div
+          ref={outsideSocialsRef}
+          className={`outside-socials-tilt-wrap${tiltEnabled ? ' is-tilt-3d' : ''}`}
+        >
+          {renderSocialIconsBlock('outside-card-socials guns-glow-socials')}
+        </div>
+      )}
 
       {/* Khung Âm Thanh ở dưới — chỉ hiện ở bố cục Basic */}
       {youtubeVideoId && (!profile.layout || profile.layout === 'card') && (
         <div
-          className={`guns-audio-player-card${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
+          ref={audioCardRef}
+          className={`guns-audio-player-card${tiltEnabled ? ' is-tilt-3d' : ''}${(profile.profileBlur ?? 0) > 0 ? ' guns-glass' : ''}`}
           style={{
             color: effectiveTextColor,
             ...musicBoxSyncStyle({

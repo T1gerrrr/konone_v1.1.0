@@ -4057,3 +4057,28 @@ button.premium-banner-link:hover {
   border-color: rgba(246, 92, 92, 0.5);
   color: #ffffff;
 }
+
+/* ===== Bố cục 2 cột Editor (Trái) + Live Demo Profile (Phải) ===== */
+.editor-form:not(.is-onboarding) {
+  max-width: 1560px;
+}
+
+.editor-workspace.editor-workspace--with-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1400px) {
+  .editor-workspace.editor-workspace--with-demo {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .editor-workspace.editor-workspace--with-demo {
+    grid-template-columns: 1fr;
+  }
+}

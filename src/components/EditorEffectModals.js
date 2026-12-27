@@ -13,6 +13,7 @@ import {
   NebulaEffect
 } from './Effects';
 import DiamondIcon from './DiamondIcon';
+import { NameEffectText, USERNAME_EFFECTS } from './ProfileTextFx';
 import './EditorEffectModals.css';
 
 const EFFECT_COMPONENTS = {
@@ -184,6 +185,8 @@ export function UsernameEffectModal({
   glowOn,
   font,
   onFont,
+  usernameEffect = 'none',
+  onUsernameEffect,
   text3D,
   onText3D,
   nameScale,
@@ -222,6 +225,24 @@ export function UsernameEffectModal({
                 ))}
               </select>
             </div>
+
+            {onUsernameEffect && (
+              <>
+                <label className="bg-modal-label bg-modal-label--gap">{L('Hiệu ứng chữ tên', 'Username animation')}</label>
+                <div className="ee-fx-grid">
+                  {USERNAME_EFFECTS.map(([id, vi, en]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`ee-fx-btn ${usernameEffect === id ? 'active' : ''}`}
+                      onClick={() => onUsernameEffect(id)}
+                    >
+                      {L(vi, en)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             <label className="bg-modal-label bg-modal-label--gap">{L('Hiệu ứng chữ nổi 3D', '3D depth effect')}</label>
             <button
@@ -271,7 +292,7 @@ export function UsernameEffectModal({
                   textShadow: shadow
                 }}
               >
-                {name}
+                <NameEffectText text={name} effect={usernameEffect} play={true} delay={0} />
               </h3>
               <p
                 className="ee-demo-bio"
