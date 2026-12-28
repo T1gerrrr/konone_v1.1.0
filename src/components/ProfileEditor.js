@@ -35,6 +35,7 @@ import { musicBoxSyncStyle } from '../utils/color';
 import GamePresence from './GamePresence';
 import LiveDemoPanel from './LiveDemoPanel';
 import RobotGuide from './RobotGuide';
+import { PORTFOLIO_PRESETS, createDefaultPortfolioData } from './PortfolioLayout';
 import { ONEKO_PETS, OnekoPetIcon, normalizeOnekoVariant } from './OnekoPet';
 import { DiscordTagBadgeIcon, resolveDiscordClan } from '../utils/discordTag';
 import { GAME_PRESETS, isHttpUrl } from '../constants/games';
@@ -261,6 +262,7 @@ export default function ProfileEditor() {
     musicUrl: '',
     effect: 'none',
     layout: 'card',
+    portfolioData: null,
     lanyardStrapColor: '#f65c5c',
     lanyardCardColor: '#18161c',
     lanyardBadgeLabel: 'KONONE PASS',
@@ -351,7 +353,8 @@ export default function ProfileEditor() {
             backgroundVideo: profileData.backgroundVideo || '',
             musicUrl: profileData.musicUrl || '',
             effect: profileData.effect || 'none',
-            layout: ['lanyard', 'web'].includes(profileData.layout) ? profileData.layout : 'card',
+            layout: ['portfolio', 'lanyard', 'web'].includes(profileData.layout) ? profileData.layout : 'card',
+            portfolioData: profileData.portfolioData || null,
             lanyardStrapColor: profileData.lanyardStrapColor || '#f65c5c',
             lanyardCardColor: profileData.lanyardCardColor || profileData.cardColor || '#18161c',
             lanyardBadgeLabel: profileData.lanyardBadgeLabel || 'KONONE PASS',
@@ -795,6 +798,7 @@ export default function ProfileEditor() {
         musicUrl: String(formData.musicUrl || ''),
         effect: effectiveEffect,
         layout: effectiveLayout,
+        ...(formData.portfolioData ? { portfolioData: formData.portfolioData } : {}),
         lanyardStrapColor: String(formData.lanyardStrapColor || '#f65c5c'),
         lanyardCardColor: String(formData.lanyardCardColor || formData.cardColor || '#18161c'),
         lanyardBadgeLabel: String(formData.lanyardBadgeLabel || 'KONONE PASS'),
@@ -1290,7 +1294,8 @@ export default function ProfileEditor() {
                       {L('Hình ảnh', 'Image')}
                     </button>
                     <button type="button" role="tab" aria-selected={bgMode === 'video'} className={bgMode === 'video' ? 'active' : ''} onClick={() => setBgMode('video')}>
-                      {L('Link Video', 'Video link')}
+                      {L('Link Video', 'Video link')}{' '}
+                      <DiamondIcon className="pro-diamond" />
                     </button>
                   </div>
 
@@ -1343,9 +1348,26 @@ export default function ProfileEditor() {
                           autoFocus
                         />
                       </div>
+                      <p className="bg-modal-note">
+                        {L('Dán link YouTube hoặc link video trực tiếp (.mp4, .webm) để làm video nền.', 'Paste a YouTube link or a direct video link (.mp4, .webm) as your background video.')}
+                      </p>
                       {!isPremium && (
                         <p className="bg-modal-note">{L('Video nền chỉ lưu được với gói Premium.', 'Background video can only be saved with Premium.')}</p>
                       )}
+
+                      <div style={{ marginTop: 14 }}>
+                        <label className="bg-modal-label">
+                          {L('Hiệu ứng video', 'Video effects')}{' '}<DiamondIcon className="pro-diamond" />
+                        </label>
+                        <div className="video-fx-grid" aria-disabled="true">
+                          {[0, 1, 2, 3, 4, 5].map((i) => (
+                            <span className="video-fx-chip" key={i} />
+                          ))}
+                        </div>
+                        <p className="bg-modal-note video-fx-note">
+                          {L('Các hiệu ứng video sẽ được cập nhật sớm.', 'Video effects will be added soon.')}
+                        </p>
+                      </div>
                     </div>
                   )}
 
@@ -2741,6 +2763,21 @@ export default function ProfileEditor() {
                         <button
                           type="button"
                           role="tab"
+                          aria-selected={formData.layout === 'portfolio'}
+                          className={`layout-switch-btn ${formData.layout === 'portfolio' ? 'active' : ''}`}
+                          onClick={() => handleLayoutSwitch('portfolio')}
+                        >
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="3" width="18" height="7" rx="1.5" />
+                            <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                            <rect x="14" y="13" width="7" height="8" rx="1.5" />
+                          </svg>
+                          <span>{L('Portfolio', 'Portfolio')}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="tab"
                           aria-selected={formData.layout === 'lanyard'}
                           className={`layout-switch-btn ${formData.layout === 'lanyard' ? 'active' : ''}`}
                           onClick={() => handleLayoutSwitch('lanyard')}
@@ -2770,47 +2807,37 @@ export default function ProfileEditor() {
                           {!isPremium && <DiamondIcon className="layout-pro-tag" />}
                         </button>
                       </div>
-                    </div>
-                  </section>
 
-                  {/* Khung Hiệu ứng nền video */}
-                  <section className="guns-section premium-frame">
-                    <div className="splash-section-head">
-                      <h2 className="guns-section-title">
-                        {L('Hiệu ứng nền video', 'Video Background Effects')}
-                        <DiamondIcon className="pro-diamond" size={16} style={{ marginLeft: 8 }} />
-                      </h2>
-                    </div>
-                    <div className="guns-panel">
-                      <div className="video-fx-layout">
-                        <div className="video-fx-left">
-                          <label className="bg-modal-label">{L('Link video nền', 'Background video link')}</label>
-                          <div className="dark-input-box">
-                            <input
-                              type="url"
-                              name="backgroundVideo"
-                              value={formData.backgroundVideo}
-                              onChange={handleChange}
-                              placeholder={isPremium ? 'https://youtube.com/watch?v=... hoặc https://.../video.mp4' : 'Link YouTube / .mp4 (Premium để lưu)'}
-                            />
+                      {formData.layout === 'portfolio' && (
+                        <div className="oneko-picker-row" style={{ marginTop: 12 }}>
+                          <span className="oneko-picker-label">
+                            {L(
+                              'Chọn mẫu Portfolio khởi đầu (sau khi lưu, mở trang công khai để bấm + đổi ảnh & kéo thả trực tiếp):',
+                              'Choose a starting Portfolio template (after saving, open your public page to use + buttons & drag-and-drop inline):'
+                            )}
+                          </span>
+                          <div className="oneko-picker-pills">
+                            {Object.values(PORTFOLIO_PRESETS).map((preset) => {
+                              const activePreset = formData.portfolioData?.preset || 'studio-light';
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  className={`oneko-pill-btn ${activePreset === preset.id ? 'active' : ''}`}
+                                  onClick={() =>
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      portfolioData: createDefaultPortfolioData(prev, preset.id)
+                                    }))
+                                  }
+                                >
+                                  {L(preset.nameVi, preset.nameEn)}
+                                </button>
+                              );
+                            })}
                           </div>
-                          <p className="bg-modal-note video-fx-note">
-                            {L('Dán link YouTube hoặc link video trực tiếp (.mp4, .webm) để làm video nền.', 'Paste a YouTube link or a direct video link (.mp4, .webm) as your background video.')}
-                          </p>
                         </div>
-
-                        <div className="video-fx-right">
-                          <label className="bg-modal-label">{L('Hiệu ứng', 'Effects')}</label>
-                          <div className="video-fx-grid" aria-disabled="true">
-                            {[0, 1, 2, 3, 4, 5].map((i) => (
-                              <span className="video-fx-chip" key={i} />
-                            ))}
-                          </div>
-                          <p className="bg-modal-note video-fx-note">
-                            {L('Các hiệu ứng video sẽ được cập nhật sớm.', 'Video effects will be added soon.')}
-                          </p>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   </section>
 

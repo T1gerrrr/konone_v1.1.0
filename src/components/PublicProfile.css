@@ -37,6 +37,19 @@ body.pp-hide-scrollbar::-webkit-scrollbar,
   overflow: hidden;
 }
 
+.public-profile.public-profile-portfolio {
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
+}
+
+.profile-container.portfolio-mode {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
 /* Custom Cursor - Apply to all elements */
 /* Note: Custom cursor is applied via inline styles and !important in PublicProfile.js */
 .public-profile * {

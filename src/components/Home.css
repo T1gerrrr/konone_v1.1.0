@@ -27,8 +27,144 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 24vh 20px 0;
+  padding: 20vh 20px 0;
   box-sizing: border-box;
+}
+
+.home-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== Thanh khuyến mãi Noel trên tiêu đề ===== */
+.home-noel-banner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 12px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(120deg, rgba(185, 28, 28, 0.24) 0%, rgba(20, 20, 28, 0.78) 52%, rgba(56, 189, 248, 0.16) 100%);
+  border: 1px solid rgba(248, 113, 113, 0.36);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(246, 92, 92, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  animation: homeTitleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-noel-banner:hover {
+  transform: translateY(-2px);
+  border-color: rgba(252, 165, 165, 0.65);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.52),
+    0 0 28px rgba(246, 92, 92, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.home-noel-hat {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.home-noel-text {
+  position: relative;
+  z-index: 1;
+  line-height: 1.3;
+}
+
+.home-noel-code {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: rgba(246, 92, 92, 0.24);
+  border: 1px solid rgba(252, 165, 165, 0.45);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.home-noel-arrow {
+  position: relative;
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  transition: transform 0.2s ease;
+}
+
+.home-noel-banner:hover .home-noel-arrow {
+  transform: translateX(3px);
+  color: #ffffff;
+}
+
+.home-noel-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.home-noel-snow i {
+  position: absolute;
+  top: -6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+  animation: noelSnowFall 3.8s linear infinite;
+}
+
+.home-noel-snow i:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 3.4s; }
+.home-noel-snow i:nth-child(2) { left: 26%; animation-delay: 1.1s; animation-duration: 4.1s; width: 2px; height: 2px; }
+.home-noel-snow i:nth-child(3) { left: 45%; animation-delay: 0.5s; animation-duration: 3.6s; }
+.home-noel-snow i:nth-child(4) { left: 64%; animation-delay: 1.8s; animation-duration: 4.4s; width: 2px; height: 2px; }
+.home-noel-snow i:nth-child(5) { left: 80%; animation-delay: 0.9s; animation-duration: 3.5s; }
+.home-noel-snow i:nth-child(6) { left: 92%; animation-delay: 2.2s; animation-duration: 4.0s; width: 2.5px; height: 2.5px; }
+
+@keyframes noelSnowFall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(8px, 44px, 0);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-noel-banner {
+    font-size: 11.5px;
+    padding: 6px 11px;
+    gap: 6px;
+    max-width: calc(100vw - 28px);
+  }
+  .home-noel-code {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
 }
 
 .home-title {

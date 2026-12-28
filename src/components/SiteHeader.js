@@ -75,7 +75,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <nav className="site-header-pill" aria-label="Main navigation">
-        <img src="/logo-konone-v1.png" alt="KonOne" className="site-header-logo" />
+        <img src="/logo-konone-v1.png?v=noel" alt="KonOne" className="site-header-logo" />
         <span className="site-header-sep" aria-hidden="true" />
         <NavLink to="/" end className={({ isActive }) => `site-header-link${isActive ? ' active' : ''}`}>
           {L('Trang chủ', 'Home')}

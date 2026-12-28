@@ -42,6 +42,56 @@ export default function Home() {
 
       <main className="home-main">
         <div className="home-hero-text">
+          <Link to="/premium?code=KONONE30DAYS" className="home-noel-banner">
+            <span className="home-noel-snow" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <svg
+              className="home-noel-hat"
+              viewBox="0 0 16 12"
+              width="22"
+              height="17"
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+            >
+              {/* Viền đen pixel */}
+              <rect x="4" y="0" width="5" height="1" fill="#18181b" />
+              <rect x="3" y="1" width="1" height="1" fill="#18181b" />
+              <rect x="9" y="1" width="2" height="1" fill="#18181b" />
+              <rect x="2" y="2" width="1" height="2" fill="#18181b" />
+              <rect x="11" y="2" width="1" height="2" fill="#18181b" />
+              <rect x="1" y="4" width="1" height="3" fill="#18181b" />
+              <rect x="12" y="4" width="1" height="2" fill="#18181b" />
+              {/* Thân mũ đỏ 3 tông */}
+              <rect x="4" y="1" width="5" height="1" fill="#ef4444" />
+              <rect x="5" y="1" width="2" height="1" fill="#fca5a5" />
+              <rect x="3" y="2" width="8" height="2" fill="#ef4444" />
+              <rect x="8" y="3" width="3" height="1" fill="#dc2626" />
+              <rect x="2" y="4" width="10" height="2" fill="#dc2626" />
+              <rect x="2" y="4" width="5" height="2" fill="#ef4444" />
+              <rect x="8" y="5" width="4" height="1" fill="#991b1b" />
+              <rect x="2" y="6" width="8" height="1" fill="#991b1b" />
+              {/* Cục bông trắng rủ bên phải */}
+              <rect x="13" y="5" width="2" height="2" fill="#ffffff" />
+              <rect x="13" y="7" width="2" height="1" fill="#cbd5e1" />
+              {/* Viền lông trắng đáy mũ */}
+              <rect x="1" y="7" width="10" height="2" fill="#ffffff" />
+              <rect x="1" y="9" width="10" height="1" fill="#cbd5e1" />
+              <rect x="2" y="10" width="8" height="1" fill="#18181b" />
+            </svg>
+            <span className="home-noel-text">
+              {L('Nhập mã', 'Use code')}{' '}
+              <strong className="home-noel-code">KONONE30DAYS</strong>{' '}
+              {L('nhận ngay PREMIUM', 'to get PREMIUM now')}
+            </span>
+            <span className="home-noel-arrow" aria-hidden="true">→</span>
+          </Link>
+
           <h1 className="home-title">
             <ShinyText
               text="ONE LINK. YOUR WHOLE WORLD"
@@ -116,7 +166,7 @@ export default function Home() {
           <div className="home-footer-top">
             <div className="home-footer-brand">
               <div className="home-footer-logoRow">
-                <img src="/logo-konone-v1.png" alt="KonOne" className="home-footer-logo" />
+                <img src="/logo-konone-v1.png?v=noel" alt="KonOne" className="home-footer-logo" />
                 <span>KonOne</span>
               </div>
               <p className="home-footer-desc">

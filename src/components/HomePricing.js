@@ -64,17 +64,13 @@ export default function HomePricing() {
 
         {/* PREMIUM */}
         <div className="hp-card hp-card--premium">
-          <span className="hp-badge">{t(language, 'home.popular')}</span>
+          <span className="hp-badge">
+            {FEATURES.showPricing ? t(language, 'home.popular') : L('Sắp ra mắt', 'Coming soon')}
+          </span>
           <div className="hp-name">PREMIUM</div>
           <div className="hp-price">
-            {FEATURES.showPricing ? (
-              <>
-                <span className="hp-amount">{t(language, 'home.premiumPrice')}</span>
-                <span className="hp-period">{t(language, 'home.premiumPeriod')}</span>
-              </>
-            ) : (
-              <span className="hp-amount hp-soon">{L('Sắp ra mắt', 'Coming soon')}</span>
-            )}
+            <span className="hp-amount">89k</span>
+            <span className="hp-period">/ Lifetime</span>
           </div>
           <p className="hp-desc">{t(language, 'home.premiumDescription')}</p>
           <ul className="hp-list">

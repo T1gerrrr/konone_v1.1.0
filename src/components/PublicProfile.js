@@ -25,6 +25,7 @@ import SplashCursor from './SplashCursor';
 import BlobCursor from './BlobCursor';
 import CursorFx from './CursorFx';
 import OnekoPet, { normalizeOnekoVariant } from './OnekoPet';
+import PortfolioLayout from './PortfolioLayout';
 import { DiscordTagBadgeIcon, resolveDiscordClan } from '../utils/discordTag';
 import { isDirectVideoUrl, isDirectMediaUrl, trackNameFromUrl } from '../utils/video';
 import { NameEffectText, TypeText } from './ProfileTextFx';
@@ -363,7 +364,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
           setError({ code: 'not-found' });
         } else {
           const profileDoc = querySnapshot.docs[0];
-          const profileData = profileDoc.data();
+          const profileData = { id: profileDoc.id, ...profileDoc.data() };
           console.log('Profile data found:', profileData);
           // Tăng view count chỉ 1 lần (không đếm khi hồ sơ đang ẩn)
           if (profileData.isHidden) {
@@ -1185,7 +1186,7 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
   return (
     <div
       ref={profileRootRef}
-      className={`public-profile ${isBasicLayout ? 'public-profile-basic' : ''} ${isBasicLayout && !hasBasicMediaBg ? 'basic-default-bg' : ''} ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''} ${showEnterOverlay && !isPreview ? 'is-awaiting-enter' : ''}`.trim()}
+      className={`public-profile ${isBasicLayout ? 'public-profile-basic' : ''} ${isBasicLayout && !hasBasicMediaBg ? 'basic-default-bg' : ''} ${profile.layout === 'portfolio' ? 'public-profile-portfolio' : ''} ${profile.layout === 'lanyard' ? 'public-profile-lanyard' : ''} ${profile.layout === 'web' ? 'public-profile-web' : ''} ${showEnterOverlay && !isPreview ? 'is-awaiting-enter' : ''}`.trim()}
       style={{
         backgroundImage: profile.backgroundImage ? `url(${profile.backgroundImage})` : undefined,
         backgroundSize: 'cover',
@@ -1462,7 +1463,18 @@ export default function PublicProfile({ previewProfile = null, applyCursor = fal
       })()}
 
       {/* Profile Content - Centered Card */}
-      <div className={`profile-container ${isBasicLayout ? 'basic-mode' : ''} ${profile.layout === 'lanyard' ? 'lanyard-mode' : ''} ${profile.layout === 'web' ? 'web-mode' : ''}`.trim()}>
+      <div className={`profile-container ${isBasicLayout ? 'basic-mode' : ''} ${profile.layout === 'portfolio' ? 'portfolio-mode' : ''} ${profile.layout === 'lanyard' ? 'lanyard-mode' : ''} ${profile.layout === 'web' ? 'web-mode' : ''}`.trim()}>
+        {/* Portfolio Layout (FREE) — Hỗ trợ chỉnh sửa trực tiếp, nút + tải ảnh & kéo thả khối */}
+        {profile.layout === 'portfolio' && (
+          <PortfolioLayout
+            profile={profile}
+            isOwner={isBasicOwner}
+            isPreview={isPreview}
+            L={L}
+            onProfileUpdated={(patch) => setProfile((prev) => (prev ? { ...prev, ...patch } : prev))}
+          />
+        )}
+
         {/* Standard Basic Layout — Redesigned Glass Card */}
         {isBasicLayout && (
           <div
