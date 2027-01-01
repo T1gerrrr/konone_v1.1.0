@@ -166,7 +166,7 @@ export default function Home() {
           <div className="home-footer-top">
             <div className="home-footer-brand">
               <div className="home-footer-logoRow">
-                <img src="/logo-konone-v1.png?v=noel" alt="KonOne" className="home-footer-logo" />
+                <img src="/logo-konone-v1.png?v=spring" alt="KonOne" className="home-footer-logo" />
                 <span>KonOne</span>
               </div>
               <p className="home-footer-desc">
